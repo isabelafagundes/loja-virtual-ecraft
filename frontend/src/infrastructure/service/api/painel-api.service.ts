@@ -1,3 +1,4 @@
+import type { DonoDaFoto, Importacao } from '../../../domain/importacao'
 import type { Administrador, DadosDoProduto, DepartamentoDoPainel, EstoqueDoPainel, InicioDoPainel, LinhaDoEstoque, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
 import type { Foto } from '../../../domain/vitrine'
 import { chamarApi } from './http-client'
@@ -31,6 +32,18 @@ export class PainelApiService implements PainelService {
   }
 
   async enviarFoto(arquivo: File): Promise<Foto> { return chamarApi('POST', '/painel/fotos', await prepararFoto(arquivo)) }
+
+  acharDonosDasFotos(nomes: string[]): Promise<DonoDaFoto[]> { return chamarApi('POST', '/painel/fotos/donos', { nomes }) }
+
+  juntarFotos(id: string, arquivos: string[]): Promise<ProdutoDoPainel> { return chamarApi('POST', `/painel/produtos/${encodeURIComponent(id)}/fotos`, { arquivos }) }
+
+  preverImportacao(planilha: File, criarDepartamentos: boolean): Promise<Importacao> {
+    return chamarApi('POST', `/painel/importacao/previa?departamentos=${criarDepartamentos ? 'criar' : ''}`, planilha)
+  }
+
+  importar(planilha: File, criarDepartamentos: boolean, assinatura: string): Promise<Importacao> {
+    return chamarApi('POST', `/painel/importacao?departamentos=${criarDepartamentos ? 'criar' : ''}&assinatura=${assinatura}`, planilha)
+  }
 
   obterEstoque(texto: string, soBaixo: boolean): Promise<LinhaDoEstoque[]> {
     return chamarApi('GET', `/painel/estoque?${new URLSearchParams({ q: texto, baixo: soBaixo ? '1' : '' }).toString()}`)

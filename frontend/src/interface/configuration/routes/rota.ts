@@ -30,6 +30,8 @@ export const rota = {
     produto: (id: string) => `/painel/produtos/${encodeURIComponent(id)}`,
     novoProduto: '/painel/produtos/novo',
     copiarProduto: (id: string) => `/painel/produtos/novo?copia=${encodeURIComponent(id)}`,
+    importar: '/painel/importar',
+    fotos: '/painel/fotos',
     estoque: '/painel/estoque',
     estoqueBaixo: '/painel/estoque?baixo=1',
     ajustarEstoque: (sku: string) => `/painel/estoque/${encodeURIComponent(sku)}`,

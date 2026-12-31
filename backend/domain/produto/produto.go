@@ -90,7 +90,7 @@ type Variacao struct {
 	Principal bool `json:"principal"`
 }
 
-func (variacao Variacao) prontaParaFrete() bool {
+func (variacao Variacao) ProntaParaFrete() bool {
 	return variacao.PesoGramas > 0 && variacao.LarguraMM > 0 && variacao.AlturaMM > 0 && variacao.ComprimentoMM > 0
 }
 
@@ -274,7 +274,7 @@ func (produto *Produto) Pendencias() []string {
 		pendencias = append(pendencias, "pelo menos uma foto")
 	}
 	for _, variacao := range produto.dados.Variacoes {
-		if !variacao.prontaParaFrete() {
+		if !variacao.ProntaParaFrete() {
 			pendencias = append(pendencias, "peso e medidas de "+variacao.SKU)
 		}
 	}

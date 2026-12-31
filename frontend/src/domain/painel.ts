@@ -1,3 +1,4 @@
+import type { DonoDaFoto, Importacao } from './importacao'
 import type { Departamento, Foto } from './vitrine'
 
 export interface ItemASeparar { sku: string; nome: string; opcao: string; quantidade: number }
@@ -41,6 +42,14 @@ export interface PainelService {
   salvarProduto(produto: DadosDoProduto, quantidades: Record<string, number>): Promise<ProdutoDoPainel>
   mudarSituacao(id: string, versao: number, situacao: Situacao): Promise<ProdutoDoPainel>
   enviarFoto(arquivo: File): Promise<Foto>
+  /** Diz de que produto é cada foto, pelo código no nome do arquivo. */
+  acharDonosDasFotos(nomes: string[]): Promise<DonoDaFoto[]>
+  juntarFotos(id: string, arquivos: string[]): Promise<ProdutoDoPainel>
+
+  /** Não grava nada. */
+  preverImportacao(planilha: File, criarDepartamentos: boolean): Promise<Importacao>
+  /** A assinatura é a da prévia: se a loja mudou depois dela, o servidor recusa. */
+  importar(planilha: File, criarDepartamentos: boolean, assinatura: string): Promise<Importacao>
 
   obterEstoque(texto: string, soBaixo: boolean): Promise<LinhaDoEstoque[]>
   obterEstoqueDoSku(sku: string): Promise<EstoqueDoPainel>

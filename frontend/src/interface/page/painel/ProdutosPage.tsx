@@ -19,7 +19,11 @@ export function ProdutosPage() {
       <title>Produtos — Painel eCraft</title>
       <div className="titulo-e-acao">
         <h1 className="titulo-tela">Produtos</h1>
-        <Link className="btn btn--grande" to={rota.painel.novoProduto}>Cadastrar um produto</Link>
+        <div className="acoes-painel">
+          <Link className="link" to={rota.painel.importar}>Importar planilha</Link>
+          <Link className="link" to={rota.painel.fotos}>Enviar fotos pelo código</Link>
+          <Link className="btn btn--grande" to={rota.painel.novoProduto}>Cadastrar um produto</Link>
+        </div>
       </div>
       <form className="busca-painel" role="search" key={`${situacao}|${texto}`} onSubmit={(evento) => {
         evento.preventDefault()

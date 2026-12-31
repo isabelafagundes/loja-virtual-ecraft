@@ -1,4 +1,5 @@
 import { Falha } from '../../../domain/falha'
+import type { DonoDaFoto, Importacao, LinhaDaPrevia } from '../../../domain/importacao'
 import type { Administrador, DadosDoProduto, DepartamentoDoPainel, EstoqueDoPainel, InicioDoPainel, LinhaDoEstoque, Movimentacao, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
 import type { Foto } from '../../../domain/vitrine'
 import { departamentos, produtos } from './catalogo'
@@ -81,6 +82,37 @@ export class PainelMockService implements PainelService {
 
   enviarFoto(arquivo: File): Promise<Foto> {
     return arquivo.type.startsWith('image/') ? Promise.resolve({ arquivo: arquivo.name, descricao: '' }) : Promise.reject(new Falha('FOTO_INVALIDA', 'Este arquivo não é uma foto que a loja consegue abrir.'))
+  }
+
+  acharDonosDasFotos(nomes: string[]): Promise<DonoDaFoto[]> {
+    return Promise.resolve(nomes.map((nome) => {
+      const [, codigo = '', numero = '1'] = /^(.+?)(?:_(\d+))?\.\w+$/.exec(nome) ?? []
+      const dono = this.produtos.find(({ produto }) => produto.codigo === codigo)?.produto
+      return { nome, produto: dono?.id ?? '', nomeDoProduto: dono?.nome ?? '', posicao: Number(numero) }
+    }))
+  }
+
+  async juntarFotos(id: string, arquivos: string[]): Promise<ProdutoDoPainel> {
+    const { produto, disponiveis } = await this.obterProduto(id)
+    return this.guardar({ ...produto, fotos: [...produto.fotos, ...arquivos.map((arquivo) => ({ arquivo, descricao: produto.nome }))], versao: produto.versao + 1 }, disponiveis)
+  }
+
+  /** O que a próxima prévia responde. */
+  linhas: LinhaDaPrevia[] = []
+  departamentosNovos: string[] = []
+  importacoes = 0
+
+  preverImportacao(_planilha: File, criarDepartamentos: boolean): Promise<Importacao> {
+    const linhas = this.linhas.map((linha) => (criarDepartamentos && linha.motivo.startsWith('O departamento') ? { ...linha, acao: 'criar' as const, motivo: '' } : linha))
+    const recusadas = linhas.some(({ acao }) => acao === 'rejeitar') ? 'planilha' : ''
+    return Promise.resolve({ linhas, departamentosNovos: this.departamentosNovos, ignoradas: [], assinatura: JSON.stringify(linhas), recusadas })
+  }
+
+  async importar(planilha: File, criarDepartamentos: boolean, assinatura: string): Promise<Importacao> {
+    const importacao = await this.preverImportacao(planilha, criarDepartamentos)
+    if (importacao.assinatura !== assinatura) throw new Falha('PREVIA_ANTIGA', 'A loja mudou depois da prévia. Confira a prévia nova antes de gravar.')
+    this.importacoes++
+    return importacao
   }
 
   historico: Movimentacao[] = [{ em: '2026-12-27T12:00:00Z', saldoAnterior: 0, saldoNovo: 1, motivo: 'Estoque inicial', responsavel: 'Ana Exemplo' }]
