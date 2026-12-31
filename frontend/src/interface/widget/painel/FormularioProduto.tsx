@@ -73,7 +73,7 @@ export function FormularioProduto({ atual, departamentos, gravar }: Props) {
         <button className="btn btn--sec" type="button" onClick={() => { trocar({ caracteristicas: [...caracteristicas, { nome: '', valor: '' }] }) }}>Acrescentar uma característica</button>
       </fieldset>
       <Aviso texto={aviso || (Object.values(erros).some(Boolean) ? 'Confira os campos marcados acima.' : '')} />
-      <div className="acoes acoes--fim">
+      <div className="acoes-painel acoes-painel--fim">
         <button className="btn btn--grande" type="submit" disabled={enviando}>{situacao === 'publicado' ? 'Salvar na loja' : 'Salvar'}</button>
         {situacao !== 'publicado' && <button className="btn btn--sec btn--grande" type="button" disabled={enviando} onClick={() => { salvar('publicado') }}>Salvar e publicar</button>}
         {id && situacao !== 'rascunho' && <button className="link" type="button" disabled={enviando} onClick={() => { salvar('rascunho') }}>{situacao === 'publicado' ? 'Tirar da loja' : 'Voltar para rascunho'}</button>}

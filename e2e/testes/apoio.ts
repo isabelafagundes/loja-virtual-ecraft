@@ -30,9 +30,9 @@ export async function conferirAcesso(page: Page): Promise<void> {
 
 export const sobraLateral = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 
-/** Links no meio de um texto e caminhos no alto da página não contam: a WCAG abre essa exceção. */
+/** O campo de arquivo fica escondido: o que se toca é o botão ligado a ele. Links no meio de um texto e caminhos no alto da página não contam: a WCAG abre essa exceção. */
 export const alvosPequenos = (page: Page): Promise<string[]> => page.evaluate(() =>
   [...document.querySelectorAll<HTMLElement>('button, a, input, select, summary')]
-    .filter((alvo) => alvo.checkVisibility({ visibilityProperty: true }) && !alvo.closest('p, h3, .item-nome, .item-foto, label') && !alvo.matches('.pular'))
+    .filter((alvo) => alvo.checkVisibility({ visibilityProperty: true }) && !alvo.closest('p, h3, .item-nome, .item-foto, label') && !alvo.matches('.pular, .so-leitor'))
     .filter((alvo) => Math.round(alvo.getBoundingClientRect().height) < 48)
     .map((alvo) => `${alvo.outerHTML.slice(0, 90)} ${alvo.getBoundingClientRect().height}`))

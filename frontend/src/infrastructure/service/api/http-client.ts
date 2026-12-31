@@ -12,6 +12,8 @@ export async function chamarApi<Resposta>(metodo: 'GET' | 'POST' | 'PUT' | 'DELE
     resposta = await fetch(`/api${caminho}`, {
       method: metodo,
       signal: AbortSignal.timeout(corpo instanceof Blob ? LIMITE_DO_ARQUIVO_MS : LIMITE_MS),
+      // Favoritar e sair da página na mesma hora não pode perder a escolha.
+      keepalive: metodo !== 'GET' && corpo === undefined,
       ...emPedido(corpo),
     })
   } catch {

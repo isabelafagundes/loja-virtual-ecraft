@@ -39,16 +39,17 @@ main.area-painel { border: 0; border-radius: 0; box-shadow: none; padding-block:
 
 /* cadastro */
 .titulo-e-acao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3) var(--e5); }
-.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e5); }
-.acoes--fim { padding-block: var(--e3); }
+.acoes-painel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e5); }
+.acoes-painel--fim { padding-block: var(--e3); }
 .busca-painel { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e3) var(--e4); margin-block: var(--e4); }
 .busca-painel .campo:first-child { flex: 1 1 16rem; }
 .area-painel .campo :is(select, textarea) { width: 100%; min-height: 3rem; padding: 0.6rem 1rem; font: 400 1.0625rem/1.5 var(--fonte-texto); color: var(--tinta); background: var(--branco); border: 1.5px solid oklch(0.62 0.04 262); border-radius: var(--raio-btn); }
 .area-painel textarea { resize: vertical; }
 .cadastro { display: grid; gap: var(--e5); margin-top: var(--e4); }
 .cadastro fieldset { min-width: 0; margin: 0; }
-.cadastro legend { float: left; width: 100%; padding: 0; font: 600 1.35rem var(--fonte-titulo); }
-.cadastro legend + * { clear: both; }
+.cadastro legend { float: left; width: 100%; padding: 0; margin-bottom: var(--e3); font: 600 1.35rem var(--fonte-titulo); }
+.cadastro legend ~ * { clear: both; }
+.cadastro legend ~ .campo-dica { margin-block: var(--e2) var(--e3); }
 .recado:focus { outline: none; }
 .recado [role="status"]:not(:empty) { margin-block: var(--e3); padding: var(--e3) var(--e4); background: var(--azul-50); border: 1px solid var(--linha); border-radius: var(--raio); font-weight: 600; }
 .com-foto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); }
@@ -62,8 +63,8 @@ main.area-painel { border: 0; border-radius: 0; box-shadow: none; padding-block:
 .enviar-fotos input:focus-visible + label { outline: 3px solid var(--azul); outline-offset: 3px; }
 .opcao-painel { margin-block: var(--e4); padding-top: var(--e4); border-top: 1px solid var(--linha); }
 .opcao-painel h3 { margin-bottom: var(--e3); font-size: 1.15rem; }
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--e3) var(--e4); align-items: end; }
-.fixo { min-height: 4.6rem; overflow-wrap: anywhere; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--e3) var(--e4); align-items: end; }
+.fixo { align-self: start; overflow-wrap: anywhere; }
 .fixo strong { display: block; margin-bottom: 0.7rem; }
 .subs-painel { display: flex; flex-wrap: wrap; gap: 0 var(--e5); padding-left: 2.4rem; }
 .caracteristica { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e2) var(--e4); margin-block: var(--e3); }

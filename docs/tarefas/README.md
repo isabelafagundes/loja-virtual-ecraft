@@ -42,7 +42,7 @@ Teste que falha não é apagado nem ignorado para avançar. Se algo depender da 
 | 17 | [Entrar na conta](17-login.md) | **Concluída** |
 | 18 | [Minha conta e favoritos](18-minha-conta.md) | **Concluída** |
 | 19 | [Painel: acesso](19-painel-base.md) | **Concluída** |
-| 20 | [Painel: produtos e fotos](20-painel-produtos.md) | Pendente |
+| 20 | [Painel: produtos e fotos](20-painel-produtos.md) | **Concluída** |
 | 21 | [Painel: estoque](21-painel-estoque.md) | Pendente |
 | 22 | [Painel: importação CSV](22-importacao-csv.md) | Pendente |
 | 23 | [Painel: pedidos e reembolso](23-painel-pedidos.md) | Pendente |

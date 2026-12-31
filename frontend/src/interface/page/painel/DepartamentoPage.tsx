@@ -89,11 +89,11 @@ function Editar({ atual }: { atual: DepartamentoDoPainel }) {
           <button className="btn btn--sec" type="button" onClick={() => { trocar({ subdepartamentos: [...subdepartamentos, { id: '', nome: '' }] }) }}>Acrescentar um subdepartamento</button>
         </fieldset>
         <Aviso texto={aviso} />
-        <div className="acoes acoes--fim">
+        <div className="acoes-painel acoes-painel--fim">
           <button className="btn btn--grande" type="submit" disabled={enviando}>Salvar</button>
           {atual.id && !excluindo && <button className="link" type="button" onClick={() => { setExcluindo(true) }}>Excluir o departamento</button>}
           {excluindo && (
-            <div className="acoes" role="group" aria-label={`Excluir ${atual.nome}?`}>
+            <div className="acoes-painel" role="group" aria-label={`Excluir ${atual.nome}?`}>
               <button className="btn" type="button" autoFocus disabled={enviando} onClick={() => { void enviar(() => terminar(painelService.excluirDepartamento(atual.id))) }}>Sim, excluir {atual.nome}</button>
               <button className="btn btn--sec" type="button" onClick={() => { setExcluindo(false) }}>Cancelar</button>
             </div>

@@ -50,7 +50,8 @@
 .ajuda-btn:hover { background: var(--azul); }
 .ajuda-btn .curto { display: none; }
 .ajuda-painel { position: fixed; right: clamp(0.75rem, 2vw, 1.5rem); bottom: calc(clamp(0.75rem, 2vw, 1.5rem) + 4.2rem); z-index: 41; width: min(23rem, calc(100vw - 1.5rem)); background: var(--branco); border: 1.5px solid var(--azul); border-radius: 0.8rem; padding: var(--e5); box-shadow: 0 14px 40px oklch(0.3 0.1 262 / 0.25); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.2s, transform 0.25s cubic-bezier(.25,1,.5,1), visibility 0.2s; }
-.ajuda-painel.aberto { opacity: 1; visibility: visible; transform: none; }
+/* Visível na hora: um painel ainda escondido não recebe o foco. */
+.ajuda-painel.aberto { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s, transform 0.25s cubic-bezier(.25,1,.5,1), visibility 0s; }
 .ajuda-painel h2 { font-size: 1.35rem; font-weight: 600; }
 .ajuda-painel > p { color: var(--tinta-2); margin: var(--e1) 0 var(--e3); }
 .ajuda-painel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); }

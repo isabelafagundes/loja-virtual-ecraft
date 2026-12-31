@@ -14,7 +14,7 @@ Segue dois padrões da casa (documentos do projeto Trainify): o **DDD+** no back
 | Scripts do banco | `goose` |
 | Frontend | React + TypeScript + Vite, com `react-router` |
 | Publicação | Um programa só: o Go entrega a API e o site no mesmo endereço |
-| Hospedagem | A definir. A preferência é a Cloudflare (Containers), com o MySQL fora dela. |
+| Hospedagem | AWS Lightsail de 2 GB em São Paulo, com a loja, o MySQL e o `cloudflared` em Docker Compose, atrás do plano grátis da Cloudflare. Falta confirmar, com teste de carga, que 2 GB bastam. Custos em [reports](../reports/Hospedagem%20barata%20para%20a%20eCraft.md). |
 
 Loja e painel ficam no mesmo frontend, e o código do painel só é baixado por quem entra nele.
 
@@ -141,6 +141,8 @@ Fica em `domain/tema/` (`tema.ts`, `cor.ts`, `cores.ts`, `imagens-tema.ts`) e ge
 - **Fechamento do pedido:** Pedido e Estoque gravam juntos ou nenhum grava. Como um UseCase só cuida de um agregado, isso fica no contrato `FechamentoPedidoService`, implementado numa única transação, em `infrastructure/repo`, junto das consultas que ele usa. Os e-mails entram na fila nessa mesma transação e saem depois, por uma rotina: e-mail fora do ar não atrapalha a venda, e nenhuma mudança fica sem aviso. A linha do estoque fica travada (`SELECT ... FOR UPDATE`) enquanto o domínio confere o saldo, e as variações são reservadas sempre na mesma ordem, para dois pedidos não travarem um ao outro.
 - **Conta:** links de entrada e sessões guardam só o SHA-256 do código secreto. O carrinho de quem entrou fica em `cliente_carrinho`, e o navegador lembra o último que enviou, para uma mudança não se perder se a página fechar.
 - **Painel:** usa a mesma conta e a mesma sessão da loja. Entra quem tem o e-mail na tabela `administrador`, conferida a cada chamada, e a entrada vale 7 dias. Toda rota nasce por `painel.atender`, que já faz essa conferência.
+- **Fotos do painel:** ficam numa pasta fora do site (`ECRAFT_PASTA_FOTOS`), com nome tirado do conteúdo. O servidor sempre refaz a imagem em JPEG e grava a grande, a pequena e a de prévia. A pasta precisa entrar na cópia de segurança. Trocar por um armazenamento na nuvem é trocar o `ArmazenamentoFotoService` e o `SiteComFotos`.
+- **Edição ao mesmo tempo:** o produto tem uma versão. Quem salva em cima de uma versão antiga recebe um aviso, e nada é sobrescrito.
 - **Pagamento repetido:** cada notificação recebida tem chave única no banco, então a segunda cópia não tem efeito.
 
 ## 10. Serviços externos
@@ -151,7 +153,7 @@ Fica em `domain/tema/` (`tema.ts`, `cor.ts`, `cores.ts`, `imagens-tema.ts`) e ge
 | `FreteService` | mock | Melhor Envio |
 | `EmailService` | mock | a definir |
 | `LoginGoogleService` | mock | Google |
-| `ArmazenamentoFotoService` | pasta local | a definir com a hospedagem |
+| `ArmazenamentoFotoService` | pasta local | pasta local do servidor, com cópia fora dele |
 | `CepService` | ViaCEP | ViaCEP |
 
 Ligar um serviço real é criar uma implementação nova em `infrastructure/service/`, sem mexer em telas nem regras. Os mocks nunca podem ser ligados em produção: o programa se recusa a iniciar.

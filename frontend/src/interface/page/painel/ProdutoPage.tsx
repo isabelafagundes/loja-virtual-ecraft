@@ -13,11 +13,16 @@ import { Selo } from '../../widget/painel/Selo'
 
 const feito: Record<Situacao, string> = { publicado: 'Pronto! O produto está na loja.', rascunho: 'Pronto! O produto saiu da loja e virou rascunho.', arquivado: 'Pronto! O produto foi arquivado.' }
 
+/** Vale só para o produto que foi salvo: duplicar abre outro. */
+interface Recado { produto: string; pronto: string; aviso: string }
+
 export function ProdutoPage() {
   const { id = 'novo' } = useParams()
   const copia = useSearchParams()[0].get('copia') ?? ''
   const { painel, painelService } = useModulo()
   const novo = id === 'novo'
+  // Fica aqui, e não no formulário, porque salvar um produto novo troca o endereço da página.
+  const [recado, setRecado] = useState<Recado>({ produto: '', pronto: '', aviso: '' })
   const recurso = usePainel(painel.produto, novo ? `copia-${copia}` : id, () => {
     if (!novo) return painelService.obterProduto(id)
     return copia ? painelService.copiarProduto(copia) : Promise.resolve(produtoVazio)
@@ -26,37 +31,38 @@ export function ProdutoPage() {
   return (
     <>
       <Link className="link" to={rota.painel.produtos}>Voltar para os produtos</Link>
-      <Carregado recurso={departamentos}>{(lista) => <Carregado recurso={recurso}>{(atual) => <Editar atual={atual} departamentos={lista} />}</Carregado>}</Carregado>
+      <Carregado recurso={departamentos}>{(lista) => <Carregado recurso={recurso}>{(atual) => <Editar atual={atual} departamentos={lista} recado={recado} setRecado={setRecado} />}</Carregado>}</Carregado>
     </>
   )
 }
 
-function Editar({ atual, departamentos }: { atual: ProdutoDoPainel; departamentos: DepartamentoDoPainel[] }) {
+interface Props { atual: ProdutoDoPainel; departamentos: DepartamentoDoPainel[]; recado: Recado; setRecado: (recado: Recado) => void }
+
+function Editar({ atual, departamentos, recado, setRecado }: Props) {
   const { painel, painelService } = useModulo()
   const navegar = useNavigate()
-  const [pronto, setPronto] = useState('')
-  const [aviso, setAviso] = useState('')
-  const recado = useRef<HTMLDivElement>(null)
-  // A tela é longa, e o botão de salvar fica no fim.
-  useEffect(() => { if (pronto || aviso) recado.current?.focus() }, [pronto, aviso])
   const { produto: { id, nome, endereco, situacao, versao, codigo }, pendencias } = atual
+  const { pronto, aviso } = id && recado.produto === id ? recado : { pronto: '', aviso: '' }
+  const caixa = useRef<HTMLDivElement>(null)
+  // A tela é longa, e o botão de salvar fica no fim. A versão muda a cada vez que salva.
+  useEffect(() => { if (pronto || aviso) caixa.current?.focus() }, [pronto, aviso, versao])
 
   const gravar = async ({ dados, situacao: nova, salvou }: Gravacao) => {
-    setPronto('')
-    setAviso('')
     let ultimo = atual
+    let [pronto, aviso] = ['', '']
     if (dados) {
       ultimo = await painelService.salvarProduto(dados.produto, dados.quantidades)
-      setPronto('Pronto! O produto foi salvo.')
+      pronto = 'Pronto! O produto foi salvo.'
     }
     if (nova) {
       // O que foi digitado já está salvo: falta só a situação.
       try {
         ultimo = await painelService.mudarSituacao(ultimo.produto.id, ultimo.produto.versao, nova)
-        setPronto(feito[nova])
-      } catch (motivo) { setAviso(mensagemDe(motivo)) }
+        pronto = feito[nova]
+      } catch (motivo) { aviso = mensagemDe(motivo) }
     }
     salvou()
+    setRecado({ produto: ultimo.produto.id, pronto, aviso })
     painel.produto.receber(ultimo.produto.id, ultimo)
     if (!id) await navegar(rota.painel.produto(ultimo.produto.id), { replace: true })
   }
@@ -66,13 +72,13 @@ function Editar({ atual, departamentos }: { atual: ProdutoDoPainel; departamento
       <title>{`${nome || 'Novo produto'} — Painel eCraft`}</title>
       <h1 className="titulo-tela">{id ? nome : 'Novo produto'}</h1>
       {id && (
-        <div className="acoes">
+        <div className="acoes-painel">
           <Selo situacao={situacao} />
           {situacao === 'publicado' && <Link className="link" to={rota.produto(endereco)}>Ver na loja</Link>}
           <Link className="link" to={rota.painel.copiarProduto(id)}>Duplicar</Link>
         </div>
       )}
-      <div ref={recado} tabIndex={-1} className="recado">
+      <div ref={caixa} tabIndex={-1} className="recado">
         <p role="status">{pronto}</p>
         <Aviso texto={aviso} />
       </div>

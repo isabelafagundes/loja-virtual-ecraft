@@ -40,6 +40,7 @@ describe('produtos no painel', () => {
     // Salvou, mas não publicou: explica o motivo e continua na tela do produto.
     expect(await screen.findByText('Para publicar, falta: pelo menos uma foto.')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/painel/produtos/p2')
+    expect(screen.getByText('Pronto! O produto foi salvo.')).toBeTruthy()
     expect(screen.getByText('Rascunho')).toBeTruthy()
     const salvo = (await painelService.obterProduto('p2')).produto
     expect(salvo).toMatchObject({ departamentos: ['stencils'], subdepartamentos: ['stencils/baby'], variacoes: [{ precoCentavos: 2490, larguraMm: 205 }] })
@@ -78,6 +79,7 @@ describe('produtos no painel', () => {
     expect(painelService.produtos).toHaveLength(1)
     await apertar('Salvar')
     await titulo('Stencil Cisnes (cópia)')
+    expect(screen.getByText('Pronto! O produto foi salvo.')).toBeTruthy()
     expect(painelService.produtos).toHaveLength(2)
   })
 

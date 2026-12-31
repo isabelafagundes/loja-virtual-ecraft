@@ -41,7 +41,7 @@ export function OpcoesDoProduto({ opcoes, disponiveis, rotuloOpcao, erros, mudar
               <Campo {...campo('comprimento')} rotulo="Comprimento (cm)" teclado="decimal" maximo={6} />
             </div>
             {opcoes.length > 1 && (
-              <div className="acoes">
+              <div className="acoes-painel">
                 <label className="marcar"><input type="radio" name="principal" checked={principal} onChange={() => { mudar(opcoes.map((outra) => ({ ...outra, principal: outra.chave === chave }))) }} />Já vem escolhida</label>
                 <button className="link" type="button" onClick={() => { mudar(tirarOpcao(opcoes, chave)) }}>Tirar <span className="so-leitor">a opção {posicao + 1}</span></button>
               </div>

@@ -15,7 +15,7 @@ export function FotosDoProduto({ fotos, mudar }: { fotos: Foto[]; mudar: (trocar
             <div>
               <Campo nome={`foto-${posicao}`} rotulo={posicao === 0 ? 'Foto 1, a principal' : `Foto ${posicao + 1}`} maximo={255} valor={descricao} erro={undefined}
                 mudar={(nova) => { mudar((atuais) => atuais.map((foto) => (foto.arquivo === arquivo ? { ...foto, descricao: nova } : foto))) }} />
-              <div className="acoes">
+              <div className="acoes-painel">
                 {posicao > 0 && <button className="link" type="button" onClick={() => { mudar((atuais) => moverItem(atuais, posicao, posicao - 1)) }}>Subir <span className="so-leitor">a foto {posicao + 1}</span></button>}
                 {posicao < fotos.length - 1 && <button className="link" type="button" onClick={() => { mudar((atuais) => moverItem(atuais, posicao, posicao + 1)) }}>Descer <span className="so-leitor">a foto {posicao + 1}</span></button>}
                 <button className="link" type="button" onClick={() => { mudar((atuais) => atuais.filter((foto) => foto.arquivo !== arquivo)) }}>Tirar <span className="so-leitor">a foto {posicao + 1}</span></button>

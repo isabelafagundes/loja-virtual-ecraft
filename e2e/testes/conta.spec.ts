@@ -15,8 +15,10 @@ test('favorita sem conta, entra e vê o favorito salvo', async ({ page }) => {
   await expect(titulo(page)).toHaveText('Seus favoritos')
   await expect(page.locator('.produto')).toHaveCount(1)
   await conferirAcesso(page)
+  const gravou = page.waitForResponse((resposta) => resposta.request().method() === 'DELETE')
   await page.getByRole('button', { name: /^Favoritado: Stencil Cisnes/ }).click()
   await expect(page.getByRole('button', { name: /^Favoritar: Stencil Cisnes/ })).toBeVisible()
+  await gravou
   await page.reload()
   await expect(titulo(page)).toHaveText('Você ainda não tem favoritos')
 })
