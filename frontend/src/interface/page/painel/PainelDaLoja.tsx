@@ -9,6 +9,8 @@ import { Vazio } from '../../widget/estado/Vazio'
 import { TopoDoPainel } from '../../widget/painel/TopoDoPainel'
 import { DepartamentoPage } from './DepartamentoPage'
 import { DepartamentosPage } from './DepartamentosPage'
+import { EstoqueDoSkuPage } from './EstoqueDoSkuPage'
+import { EstoquePage } from './EstoquePage'
 import { InicioPage } from './InicioPage'
 import { PessoasPage } from './PessoasPage'
 import { ProdutoPage } from './ProdutoPage'
@@ -44,6 +46,8 @@ function SoDaFamilia() {
           <Route index element={<InicioPage />} />
           <Route path="produtos" element={<ProdutosPage />} />
           <Route path="produtos/:id" element={<ProdutoPage />} />
+          <Route path="estoque" element={<EstoquePage />} />
+          <Route path="estoque/:sku" element={<EstoqueDoSkuPage />} />
           <Route path="departamentos" element={<DepartamentosPage />} />
           <Route path="departamentos/:id" element={<DepartamentoPage />} />
           <Route path="pessoas" element={<PessoasPage />} />

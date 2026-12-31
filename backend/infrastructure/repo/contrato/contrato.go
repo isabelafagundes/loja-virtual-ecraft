@@ -259,6 +259,28 @@ func Estoque(t *testing.T, novo func(*testing.T) repo.EstoqueRepo) {
 		}
 	})
 
+	t.Run("histórico do mais novo para o mais antigo", func(t *testing.T) {
+		repositorio := novo(t)
+		criar(t, repositorio, 5)
+		for _, saldo := range []int{4, 9} {
+			exigir(t, repositorio.Alterar(contexto, "ST-1", func(item *estoque.Estoque) error {
+				return item.Ajustar(saldo, "Contagem", "Bia", agora.Add(time.Duration(saldo)*time.Minute))
+			}))
+		}
+		historico, erro := repositorio.ObterHistorico(contexto, "st-1", 2)
+		exigir(t, erro)
+		esperado := []estoque.Movimentacao{
+			{Em: agora.Add(9 * time.Minute), SaldoAnterior: 4, SaldoNovo: 9, Motivo: "Contagem", Responsavel: "Bia"},
+			{Em: agora.Add(4 * time.Minute), SaldoAnterior: 5, SaldoNovo: 4, Motivo: "Contagem", Responsavel: "Bia"},
+		}
+		if !reflect.DeepEqual(historico, esperado) {
+			t.Errorf("%+v", historico)
+		}
+		if nenhum, erro := repositorio.ObterHistorico(contexto, "NAO-EXISTE", 2); erro != nil || len(nenhum) != 0 {
+			t.Errorf("%v, %v", nenhum, erro)
+		}
+	})
+
 	t.Run("criar de novo não apaga o saldo", func(t *testing.T) {
 		repositorio := novo(t)
 		criar(t, repositorio, 5)

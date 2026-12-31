@@ -16,6 +16,8 @@ type (
 	EstoqueInvalido      struct{ domain.FalhaDominio }
 	EstoqueNaoEncontrado struct{ domain.FalhaDominio }
 	ReservaNaoEncontrada struct{ domain.FalhaDominio }
+	// EstoqueMudou avisa que houve venda ou ajuste enquanto a pessoa contava.
+	EstoqueMudou struct{ domain.FalhaDominio }
 )
 
 func NovoEstoqueNaoEncontrado() EstoqueNaoEncontrado {
@@ -33,6 +35,9 @@ func insuficiente(disponivel int) error {
 func invalido(mensagem string) error {
 	return EstoqueInvalido{domain.NovaFalhaDominio(domain.DadoInvalido, "ESTOQUE_INVALIDO", mensagem)}
 }
+
+// Pega um número digitado errado.
+const saldoMaximo = 1_000_000
 
 type Dados struct {
 	SKU string `json:"sku"`
@@ -147,12 +152,23 @@ func (estoque *Estoque) Ajustar(saldo int, motivo, responsavel string, agora tim
 		return invalido("O motivo pode ter até 255 letras.")
 	case saldo < 0:
 		return invalido("O estoque não pode ser negativo.")
+	case saldo > saldoMaximo:
+		return invalido("Confira a quantidade: ela está grande demais.")
 	case saldo < reservado:
 		return invalido(fmt.Sprintf("Há %d em pedidos esperando pagamento. O estoque não pode ficar abaixo disso.", reservado))
 	case saldo != estoque.dados.Saldo:
 		estoque.movimentar(saldo, motivo, responsavel, agora)
 	}
 	return nil
+}
+
+// Recontar é o Ajustar de quem olhou o saldo antes na tela. Se ele mudou desde então,
+// gravar a contagem desfaria uma venda.
+func (estoque *Estoque) Recontar(visto, saldo int, motivo, responsavel string, agora time.Time) error {
+	if atual := estoque.dados.Saldo; atual != visto {
+		return EstoqueMudou{domain.NovaFalhaDominio(domain.Conflito, "ESTOQUE_MUDOU", fmt.Sprintf("O estoque mudou enquanto você ajustava: agora são %d. Confira a contagem e salve de novo.", atual))}
+	}
+	return estoque.Ajustar(saldo, motivo, responsavel, agora)
 }
 
 func (estoque *Estoque) movimentar(saldo int, motivo, responsavel string, agora time.Time) {

@@ -7,23 +7,23 @@
 Ajustar saldo com histórico.
 
 ## O que fazer
-- [ ] Ajuste com motivo
-- [ ] Histórico com quem, quando e por quê
-- [ ] Alerta de estoque baixo
+- [x] Ajuste com motivo
+- [x] Histórico com quem, quando e por quê
+- [x] Alerta de estoque baixo
 
 ## Testes
 **Unidade**
-- [ ] Ajuste nunca deixa saldo menor que o reservado
+- [x] Ajuste nunca deixa saldo menor que o reservado
 
 **Integração**
-- [ ] Ajuste durante uma compra
+- [x] Ajuste durante uma compra
 
 **E2E**
-- [ ] Ajustar e ver o reflexo na loja
+- [x] Ajustar e ver o reflexo na loja
 
 ## Pronto quando
-- [ ] Toda mudança de saldo tem registro
-- [ ] Checklist de conclusão do [README](README.md) cumprido
+- [x] Toda mudança de saldo tem registro
+- [x] Checklist de conclusão do [README](README.md) cumprido
 
 ## Resultado
-_Preenchido ao concluir._
+A tela Estoque mostra, de cada opção, o que está na prateleira, o reservado e o que pode ser vendido, com busca e filtro do que está acabando. O ajuste pede a quantidade contada e o motivo, e o histórico mostra quem mudou, quando e por quê. A quantidade nunca fica abaixo do reservado. Se houve venda enquanto a pessoa contava, a loja avisa e mostra o número novo, sem desfazer a venda. O alerta aparece também no início do painel. Os testes fazem compras e ajustes ao mesmo tempo e conferem que cada mudança de saldo tem registro. Quem sai de 0 a 5 peças entra no alerta: esse limite será editável na tarefa das configurações.

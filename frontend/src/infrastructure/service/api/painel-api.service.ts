@@ -1,4 +1,4 @@
-import type { Administrador, DadosDoProduto, DepartamentoDoPainel, InicioDoPainel, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
+import type { Administrador, DadosDoProduto, DepartamentoDoPainel, EstoqueDoPainel, InicioDoPainel, LinhaDoEstoque, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
 import type { Foto } from '../../../domain/vitrine'
 import { chamarApi } from './http-client'
 import { prepararFoto } from './preparar-foto'
@@ -31,6 +31,16 @@ export class PainelApiService implements PainelService {
   }
 
   async enviarFoto(arquivo: File): Promise<Foto> { return chamarApi('POST', '/painel/fotos', await prepararFoto(arquivo)) }
+
+  obterEstoque(texto: string, soBaixo: boolean): Promise<LinhaDoEstoque[]> {
+    return chamarApi('GET', `/painel/estoque?${new URLSearchParams({ q: texto, baixo: soBaixo ? '1' : '' }).toString()}`)
+  }
+
+  obterEstoqueDoSku(sku: string): Promise<EstoqueDoPainel> { return chamarApi('GET', `/painel/estoque/${encodeURIComponent(sku)}`) }
+
+  ajustarEstoque(sku: string, saldoVisto: number, saldo: number, motivo: string): Promise<EstoqueDoPainel> {
+    return chamarApi('PUT', `/painel/estoque/${encodeURIComponent(sku)}`, { saldoVisto, saldo, motivo })
+  }
 
   obterDepartamentos(): Promise<DepartamentoDoPainel[]> { return chamarApi('GET', '/painel/departamentos') }
 

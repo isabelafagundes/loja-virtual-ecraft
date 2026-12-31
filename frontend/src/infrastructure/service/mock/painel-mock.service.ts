@@ -1,5 +1,5 @@
 import { Falha } from '../../../domain/falha'
-import type { Administrador, DadosDoProduto, DepartamentoDoPainel, InicioDoPainel, LinhaDoEstoque, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
+import type { Administrador, DadosDoProduto, DepartamentoDoPainel, EstoqueDoPainel, InicioDoPainel, LinhaDoEstoque, Movimentacao, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
 import type { Foto } from '../../../domain/vitrine'
 import { departamentos, produtos } from './catalogo'
 
@@ -81,6 +81,25 @@ export class PainelMockService implements PainelService {
 
   enviarFoto(arquivo: File): Promise<Foto> {
     return arquivo.type.startsWith('image/') ? Promise.resolve({ arquivo: arquivo.name, descricao: '' }) : Promise.reject(new Falha('FOTO_INVALIDA', 'Este arquivo não é uma foto que a loja consegue abrir.'))
+  }
+
+  historico: Movimentacao[] = [{ em: '2026-12-27T12:00:00Z', saldoAnterior: 0, saldoNovo: 1, motivo: 'Estoque inicial', responsavel: 'Ana Exemplo' }]
+
+  obterEstoque(texto: string, soBaixo: boolean): Promise<LinhaDoEstoque[]> {
+    return Promise.resolve(this.estoque.filter(({ nome, baixo }) => nome.toLowerCase().includes(texto.toLowerCase()) && (baixo || !soBaixo)))
+  }
+
+  obterEstoqueDoSku(sku: string): Promise<EstoqueDoPainel> {
+    const linha = this.estoque.find((item) => item.sku === sku)
+    return linha ? Promise.resolve({ linha, historico: this.historico }) : Promise.reject(new Falha('ESTOQUE_NAO_ENCONTRADO', 'Não achamos o estoque dessa opção.'))
+  }
+
+  async ajustarEstoque(sku: string, saldoVisto: number, saldo: number, motivo: string): Promise<EstoqueDoPainel> {
+    const { linha } = await this.obterEstoqueDoSku(sku)
+    if (linha.saldo !== saldoVisto) throw new Falha('ESTOQUE_MUDOU', `O estoque mudou enquanto você ajustava: agora são ${linha.saldo}.`)
+    this.historico = [{ em: '2026-12-31T12:00:00Z', saldoAnterior: linha.saldo, saldoNovo: saldo, motivo, responsavel: 'Ana Exemplo' }, ...this.historico]
+    this.estoque = this.estoque.map((item) => (item.sku === sku ? { ...item, saldo, disponivel: saldo - item.reservado, baixo: saldo - item.reservado <= 5 } : item))
+    return this.obterEstoqueDoSku(sku)
   }
 
   obterDepartamentos(): Promise<DepartamentoDoPainel[]> { return Promise.resolve(this.departamentos) }

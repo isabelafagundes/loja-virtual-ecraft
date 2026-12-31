@@ -16,6 +16,12 @@ export interface LinhaDoEstoque {
   baixo: boolean
 }
 
+export interface Movimentacao { em: string; saldoAnterior: number; saldoNovo: number; motivo: string; responsavel: string }
+/** O histórico vem do mais novo para o mais antigo. */
+export interface EstoqueDoPainel { linha: LinhaDoEstoque; historico: Movimentacao[] }
+
+export const motivosDoAjuste = ['Contagem da prateleira', 'Chegou mercadoria', 'Quebra ou perda', 'Uso da família', 'Outro motivo'] as const
+
 export interface InicioDoPainel { paraSeparar: PedidoParaSeparar[]; estoqueBaixo: LinhaDoEstoque[] }
 
 export interface Administrador { email: string; nome: string; criadoEm: string }
@@ -35,6 +41,11 @@ export interface PainelService {
   salvarProduto(produto: DadosDoProduto, quantidades: Record<string, number>): Promise<ProdutoDoPainel>
   mudarSituacao(id: string, versao: number, situacao: Situacao): Promise<ProdutoDoPainel>
   enviarFoto(arquivo: File): Promise<Foto>
+
+  obterEstoque(texto: string, soBaixo: boolean): Promise<LinhaDoEstoque[]>
+  obterEstoqueDoSku(sku: string): Promise<EstoqueDoPainel>
+  /** O saldo visto é o que estava na tela: se houve venda depois, o servidor recusa. */
+  ajustarEstoque(sku: string, saldoVisto: number, saldo: number, motivo: string): Promise<EstoqueDoPainel>
 
   obterDepartamentos(): Promise<DepartamentoDoPainel[]>
   salvarDepartamento(departamento: DepartamentoDoPainel): Promise<void>

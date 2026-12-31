@@ -2,6 +2,7 @@ package estoque
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -120,5 +121,24 @@ func TestAjustar(t *testing.T) {
 	ultima := estoque.Dados().Movimentacoes[1]
 	if estoque.Disponivel() != 0 || ultima.SaldoAnterior != 5 || ultima.SaldoNovo != 2 || ultima.Responsavel != "Ana" {
 		t.Errorf("movimentação: %+v", ultima)
+	}
+}
+
+func TestRecontar(t *testing.T) {
+	quando := time.Date(2026, 12, 31, 12, 0, 0, 0, time.UTC)
+	item := CarregarEstoque(Dados{SKU: "ST-1", Saldo: 5, Reservas: []Reserva{{Pedido: "P1", Quantidade: 3}}})
+	if erro := item.Recontar(6, 9, "Contagem", "Ana", quando); !errors.As(erro, new(EstoqueMudou)) || !strings.Contains(erro.Error(), "agora são 5") {
+		t.Errorf("saldo antigo: %v", erro)
+	}
+	for _, saldo := range []int{2, 0, -1, saldoMaximo + 1} {
+		if erro := item.Recontar(5, saldo, "Contagem", "Ana", quando); erro == nil {
+			t.Errorf("aceitou %d com 3 reservados", saldo)
+		}
+	}
+	if dados := item.Dados(); dados.Saldo != 5 || len(dados.Movimentacoes) != 0 {
+		t.Errorf("%+v", dados)
+	}
+	if erro := item.Recontar(5, 3, "Contagem", "Ana", quando); erro != nil || item.Disponivel() != 0 {
+		t.Errorf("%v, %d", erro, item.Disponivel())
 	}
 }

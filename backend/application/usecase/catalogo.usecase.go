@@ -4,6 +4,7 @@ package usecase
 import (
 	"context"
 	"strings"
+	"time"
 
 	"ecraft/backend/application/repo"
 	"ecraft/backend/domain/configuracao"
@@ -103,6 +104,24 @@ func NovoEstoqueUseCase(repo repo.EstoqueRepo) *EstoqueUseCase { return &Estoque
 
 func (usecase *EstoqueUseCase) ObterVarios(contexto context.Context, skus []string) ([]*estoque.Estoque, error) {
 	return usecase.repo.ObterVarios(contexto, skus)
+}
+
+func (usecase *EstoqueUseCase) ObterHistorico(contexto context.Context, sku string, limite int) ([]estoque.Movimentacao, error) {
+	return usecase.repo.ObterHistorico(contexto, sku, limite)
+}
+
+// Recontar abre o estoque se ele ainda não existe. Quem chama confere se o SKU é de um produto.
+func (usecase *EstoqueUseCase) Recontar(contexto context.Context, sku string, visto, saldo int, motivo, responsavel string, agora time.Time) error {
+	novo, erro := estoque.CriarEstoque(sku)
+	if erro != nil {
+		return erro
+	}
+	if erro := usecase.repo.Criar(contexto, novo); erro != nil {
+		return erro
+	}
+	return usecase.repo.Alterar(contexto, sku, func(atual *estoque.Estoque) error {
+		return atual.Recontar(visto, saldo, motivo, responsavel, agora)
+	})
 }
 
 // ObterDisponiveis diz quantas peças de cada SKU podem ser vendidas. As chaves são os SKUs pedidos.

@@ -44,6 +44,8 @@ type EstoqueRepo interface {
 	// jeito de mudar um saldo. Se mudar devolver erro, nada é gravado.
 	// A função mudar pode rodar mais de uma vez, então só deve mexer no estoque recebido.
 	Alterar(contexto context.Context, sku string, mudar func(*estoque.Estoque) error) error
+	// ObterHistorico traz as últimas mudanças de saldo, da mais nova para a mais antiga.
+	ObterHistorico(contexto context.Context, sku string, limite int) ([]estoque.Movimentacao, error)
 }
 
 // ConfiguracaoRepo devolve o padrão enquanto nada foi salvo.

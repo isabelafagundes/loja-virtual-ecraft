@@ -194,10 +194,12 @@ func (repo *DepartamentoMockRepo) Excluir(_ context.Context, id string) error {
 type EstoqueMockRepo struct {
 	trava  sync.RWMutex
 	porSKU map[string]estoque.Dados
+	// historico vem do mais novo para o mais antigo.
+	historico map[string][]estoque.Movimentacao
 }
 
 func NovoEstoqueMockRepo() *EstoqueMockRepo {
-	return &EstoqueMockRepo{porSKU: map[string]estoque.Dados{}}
+	return &EstoqueMockRepo{porSKU: map[string]estoque.Dados{}, historico: map[string][]estoque.Movimentacao{}}
 }
 
 func (repo *EstoqueMockRepo) ObterPorSKU(_ context.Context, sku string) (*estoque.Estoque, error) {
@@ -248,8 +250,19 @@ func (repo *EstoqueMockRepo) Alterar(_ context.Context, sku string, mudar func(*
 
 func (repo *EstoqueMockRepo) guardar(item *estoque.Estoque) {
 	dados := item.Dados()
+	for _, movimentacao := range dados.Movimentacoes {
+		chave := strings.ToLower(dados.SKU)
+		repo.historico[chave] = slices.Insert(repo.historico[chave], 0, movimentacao)
+	}
 	dados.Movimentacoes = nil // já gravadas: ao carregar, vêm só as novas
 	repo.porSKU[strings.ToLower(dados.SKU)] = dados
+}
+
+func (repo *EstoqueMockRepo) ObterHistorico(_ context.Context, sku string, limite int) ([]estoque.Movimentacao, error) {
+	repo.trava.RLock()
+	defer repo.trava.RUnlock()
+	historico := repo.historico[strings.ToLower(sku)]
+	return slices.Clone(historico[:min(limite, len(historico))]), nil
 }
 
 type ConfiguracaoMockRepo struct {

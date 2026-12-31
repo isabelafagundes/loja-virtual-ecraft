@@ -24,7 +24,8 @@ test('o título muda ao navegar', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('eCraft — Stencils e Pintura')
   await page.locator('.produto a').first().click()
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  // Só a página do produto tem o código: antes disso, o título ainda é o do início.
+  await expect(page.locator('.info-produto .cod')).toBeVisible()
   const nome = await page.getByRole('heading', { level: 1 }).textContent()
   await expect(page).toHaveTitle(`${nome ?? ''} — eCraft`)
   await page.goBack()

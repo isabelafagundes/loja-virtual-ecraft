@@ -1,5 +1,7 @@
+import { Link } from 'react-router'
 import { acrescentarOpcao, type CampoDaOpcao, campoDaOpcao, type OpcaoDigitada, tirarOpcao } from '../../../domain/cadastro'
 import type { Erros } from '../../../domain/compra'
+import { rota } from '../../configuration/routes/rota'
 import { Campo } from '../formulario/Campo'
 
 interface Props {
@@ -34,7 +36,7 @@ export function OpcoesDoProduto({ opcoes, disponiveis, rotuloOpcao, erros, mudar
               {opcoes.length > 1 && <Campo {...campo('opcao')} rotulo="Nome da opção" maximo={60} />}
               {salva ? <p className="fixo"><strong>Código (SKU)</strong>{sku}</p> : <Campo {...campo('sku')} rotulo="Código (SKU)" maximo={40} />}
               <Campo {...campo('preco')} rotulo="Preço (R$)" teclado="decimal" maximo={12} />
-              {salva ? <p className="fixo"><strong>Para vender</strong>{disponiveis[sku] ?? 0}</p> : <Campo {...campo('quantidade')} rotulo="Quantidade" teclado="numeric" maximo={6} />}
+              {salva ? <p className="fixo"><strong>Para vender</strong>{disponiveis[sku] ?? 0} <Link to={rota.painel.ajustarEstoque(sku)}>Ajustar <span className="so-leitor">o estoque de {sku}</span></Link></p> : <Campo {...campo('quantidade')} rotulo="Quantidade" teclado="numeric" maximo={6} />}
               <Campo {...campo('peso')} rotulo="Peso (g)" teclado="numeric" maximo={7} />
               <Campo {...campo('largura')} rotulo="Largura (cm)" teclado="decimal" maximo={6} />
               <Campo {...campo('altura')} rotulo="Altura (cm)" teclado="decimal" maximo={6} />

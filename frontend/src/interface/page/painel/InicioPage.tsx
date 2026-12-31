@@ -1,7 +1,9 @@
+import { Link } from 'react-router'
 import { emReais } from '../../../domain/dinheiro'
 import type { LinhaDoEstoque, PedidoParaSeparar } from '../../../domain/painel'
 import { emData } from '../../../domain/pedido'
 import { useModulo } from '../../configuration/module/app.module'
+import { rota } from '../../configuration/routes/rota'
 import { usePainel } from '../../util/use-painel'
 import { Carregado } from '../../widget/painel/Carregado'
 
@@ -53,7 +55,7 @@ function EstoqueBaixo({ linhas }: { linhas: LinhaDoEstoque[] }) {
           <thead><tr><th scope="col">Produto</th><th scope="col">Código</th><th scope="col" className="numero">Para vender</th></tr></thead>
           <tbody>{linhas.map(({ sku, nome, opcao, disponivel }) => (
             <tr key={sku}>
-              <th scope="row">{nome}{opcao && <span className="menor">{opcao}</span>}</th>
+              <th scope="row"><Link className="link" to={rota.painel.ajustarEstoque(sku)}>{nome}{opcao && `, ${opcao}`}</Link></th>
               <td data-rotulo="Código">{sku}</td>
               <td data-rotulo="Para vender" className="numero">{disponivel > 0 ? disponivel : <em className="ruim">Esgotado</em>}</td>
             </tr>

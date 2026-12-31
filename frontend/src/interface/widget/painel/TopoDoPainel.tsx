@@ -12,6 +12,7 @@ import { Aviso } from '../formulario/Aviso'
 const partes = [
   { nome: 'Início', destino: rota.painel.inicio },
   { nome: 'Produtos', destino: rota.painel.produtos },
+  { nome: 'Estoque', destino: rota.painel.estoque },
   { nome: 'Departamentos', destino: rota.painel.departamentos },
   { nome: 'Pessoas', destino: rota.painel.pessoas },
 ]

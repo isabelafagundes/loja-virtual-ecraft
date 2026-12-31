@@ -49,5 +49,6 @@ func registrarPainel(rotas *http.ServeMux, componente *component.PainelComponent
 		feito(resposta, painel.RemoverAdministrador(requisicao.Context(), quem, requisicao.PathValue("email")))
 	})
 	registrarCatalogoDoPainel(painel)
+	registrarEstoqueDoPainel(painel)
 	return painel.padroes
 }

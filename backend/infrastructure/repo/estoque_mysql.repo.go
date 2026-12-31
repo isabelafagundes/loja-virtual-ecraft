@@ -97,6 +97,18 @@ func (repo *EstoqueMySQLRepo) Alterar(contexto context.Context, sku string, muda
 	})
 }
 
+func (repo *EstoqueMySQLRepo) ObterHistorico(contexto context.Context, sku string, limite int) ([]estoque.Movimentacao, error) {
+	var historico []estoque.Movimentacao
+	erro := percorrer(contexto, repo.banco, `SELECT em, saldo_anterior, saldo_novo, motivo, responsavel
+		FROM estoque_movimentacao WHERE sku = ? ORDER BY id DESC LIMIT ?`, []any{sku, limite}, func(ler func(...any) error) error {
+		var m estoque.Movimentacao
+		erro := ler(&m.Em, &m.SaldoAnterior, &m.SaldoNovo, &m.Motivo, &m.Responsavel)
+		historico = append(historico, m)
+		return erro
+	})
+	return historico, erro
+}
+
 // travarEstoques segura as linhas até o fim da transação: quem chegar depois espera e já lê
 // o saldo novo. Trava uma por vez, na ordem recebida, para dois pedidos não se travarem.
 func travarEstoques(contexto context.Context, transacao *sql.Tx, skus []string) ([]*estoque.Estoque, error) {

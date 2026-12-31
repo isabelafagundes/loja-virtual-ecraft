@@ -71,3 +71,6 @@ main.area-painel { border: 0; border-radius: 0; box-shadow: none; padding-block:
 .caracteristica .campo { flex: 1 1 12rem; }
 .selo-painel { display: inline-block; padding: 0.15rem 0.7rem; border: 1px solid var(--linha); border-radius: 2rem; background: var(--branco); font-weight: 600; white-space: nowrap; }
 .selo-painel--publicado { border-color: var(--azul); background: var(--azul-50); color: var(--azul-escuro); }
+.numeros-painel { display: flex; flex-wrap: wrap; gap: var(--e3) var(--e6); margin: var(--e4) 0; }
+.numeros-painel dt { color: var(--tinta-2); }
+.numeros-painel dd { margin: 0; font: 600 1.8rem var(--fonte-titulo); }

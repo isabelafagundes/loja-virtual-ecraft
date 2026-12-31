@@ -14,7 +14,7 @@ Segue dois padrões da casa (documentos do projeto Trainify): o **DDD+** no back
 | Scripts do banco | `goose` |
 | Frontend | React + TypeScript + Vite, com `react-router` |
 | Publicação | Um programa só: o Go entrega a API e o site no mesmo endereço |
-| Hospedagem | AWS Lightsail de 2 GB em São Paulo, com a loja, o MySQL e o `cloudflared` em Docker Compose, atrás do plano grátis da Cloudflare. Falta confirmar, com teste de carga, que 2 GB bastam. Custos em [reports](../reports/Hospedagem%20barata%20para%20a%20eCraft.md). |
+| Hospedagem | **Provisória, a confirmar:** AWS Lightsail de 2 GB em São Paulo, com a loja, o MySQL e o `cloudflared` em Docker Compose, atrás do plano grátis da Cloudflare. Falta confirmar, com teste de carga, que 2 GB bastam. Custos em [reports](../reports/Hospedagem%20barata%20para%20a%20eCraft.md). |
 
 Loja e painel ficam no mesmo frontend, e o código do painel só é baixado por quem entra nele.
 
