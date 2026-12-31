@@ -1,0 +1,10 @@
+/* A ordem importa: telas.css corrige as regras dos arquivos de cima. */
+@import './base.css';
+@import './moldura.css';
+@import './home.css';
+@import './vitrine.css';
+@import './carrinho.css';
+@import './compra.css';
+@import './conta.css';
+@import './telas.css';
+@import './correcoes.css';

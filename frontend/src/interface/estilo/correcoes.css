@@ -1,0 +1,92 @@
+/* O que mudou em relação ao protótipo. */
+
+/* rodapé: os títulos viraram h2 e os links ganharam altura de toque */
+.rodape h2 { margin-bottom: var(--e3); font-size: 1.1rem; }
+.rodape div > p + *, .rodape ul + p { margin-top: var(--e3); }
+.rodape .base { align-items: center; }
+.base-links { display: flex; flex-wrap: wrap; gap: 0 var(--e5); }
+.base-links > * { display: inline-flex; align-items: center; min-height: var(--alvo); }
+.rodape .link { font-size: inherit; font-weight: 400; }
+
+/* aviso de cookies: no pé da tela, com a ajuda sempre acima dele */
+.cookies { position: sticky; bottom: 0; z-index: 38; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e3) var(--e5); padding: var(--e4) clamp(1rem, 4vw, 2.5rem); background: var(--branco); border-top: 1.5px solid var(--azul); box-shadow: 0 -8px 24px oklch(0.3 0.1 262 / 0.14); }
+.cookies p { flex: 1 1 22rem; max-width: 46rem; }
+.cookies > div { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.cookies .btn { flex: 1 1 auto; }
+
+/* ajuda: acima do aviso de cookies e da barra de compra, e fora do caminho de quem está digitando */
+.ajuda-btn { bottom: calc(var(--pe-cookies, 0px) + var(--pe-compra, 0px) + 0.75rem); }
+.ajuda-painel { bottom: calc(var(--pe-cookies, 0px) + var(--pe-compra, 0px) + 4.8rem); max-height: calc(100vh - var(--pe-cookies, 0px) - var(--pe-compra, 0px) - 6rem); overflow-y: auto; }
+@media (max-width: 56rem) {
+  body:has(main :is(input, select):focus) .ajuda-btn { visibility: hidden; }
+}
+
+/* quem recebe o foco não fica embaixo do topo nem do botão de ajuda; a folga fica só no conteúdo, para o próprio topo não rolar a página */
+main :is(a, button, input, select, summary, [id]) { scroll-margin-block: 7rem 6rem; }
+
+/* topo: o menu aberto rola sozinho quando não cabe na tela */
+.deptos.aberto { max-height: calc(100vh - 7rem); overflow-y: auto; overscroll-behavior: contain; }
+.topo .zoom-link, .barra-topo .zoom-link { min-height: var(--alvo); }
+.barra-topo ul { padding: 0; }
+.barra-topo .zoom-link { padding-inline: 0; }
+.ajuda-painel .zap { justify-content: flex-start; gap: var(--e3); }
+.rodape { padding-bottom: 4.5rem; } /* o botão de ajuda não cobre os últimos links */
+.ajuda-painel.aberto { transition: opacity 0.2s, transform 0.25s cubic-bezier(.25,1,.5,1), visibility 0s; } /* visível já, para receber o foco */
+
+/* busca: vai para a segunda linha quando não cabe. A medida segue o tamanho da letra, e não só o da tela. */
+@media (min-width: 56.0625rem) {
+  .topo-fundo { container-type: inline-size; }
+  @container (max-width: 75rem) { .topo-linha, .topo.rolou .topo-linha { column-gap: var(--e5); } }
+  @container (max-width: 64rem) {
+    .topo-linha { grid-template-columns: auto 1fr; row-gap: var(--e3); }
+    .topo-linha .busca { grid-column: 1 / -1; order: 3; max-width: none; }
+  }
+}
+
+/* home: a foto recebe o foco pelo próprio elemento, e o banner nunca fica embaixo do topo */
+.hero-foto img { object-position: 62% 40%; }
+.hero--espera { min-height: calc(var(--topo-h) + min(38rem, 70vh)); }
+.sem-banner { padding-top: calc(var(--topo-h) + var(--e5)); }
+.car-btn { opacity: 0.9; }
+.car-pausa { display: inline-flex; align-items: center; gap: var(--e2); min-height: var(--alvo); margin-left: var(--e3); padding: 0 var(--e4); border: 1.5px solid rgb(255 255 255 / 0.55); border-radius: var(--raio-btn); background: rgb(1 34 62 / 0.55); color: var(--branco); font: 600 1rem var(--fonte-texto); cursor: pointer; }
+.car-pausa:hover { background: rgb(1 34 62 / 0.85); }
+.car-pausa .icone { width: 1.1rem; height: 1.1rem; }
+.hero :focus-visible { outline-color: var(--branco); }
+.hero .btn { background: var(--branco); border-color: var(--branco); color: var(--azul-escuro); }
+.hero .btn:hover { background: var(--azul-100); border-color: var(--azul-100); }
+.secao--painel { padding-top: 0; }
+
+/* listagem */
+.lista-carregando { opacity: 0.55; }
+.ver-mais { display: flex; margin: var(--e6) auto 0; }
+.vazio .vazio-sub { margin-top: var(--e3); font-size: 1.15rem; }
+.lateral { overscroll-behavior: contain; }
+@media (max-width: 56rem) { .lateral:not([open]) { width: 100%; } }
+
+/* produto */
+.carregando { min-height: 60vh; padding-top: var(--e6); color: var(--tinta-2); }
+.frete form, .resumo form { display: block; }
+.frete form label { font-weight: 600; }
+.frete form div { display: flex; gap: var(--e2); margin-top: var(--e1); }
+.fretes .gratis, .escolha .gratis { color: var(--verde); }
+.add:disabled { cursor: not-allowed; }
+
+/* carrinho */
+.item--sem .item-foto { opacity: 0.5; }
+.item-nome .item-aviso { color: var(--erro); font-weight: 600; }
+.mudancas { margin: 0 0 var(--e4); }
+.mudancas ul { margin: var(--e2) 0 0; padding-left: 1.2rem; }
+.mudancas .btn { flex: 0 1 auto; }
+/* Folga para o botão de ajuda não cobrir o aviso. */
+.aviso-add { scroll-margin-bottom: 6.5rem; }
+
+/* compra */
+.topo-simples .zoom-link { min-height: var(--alvo); }
+.ja-tem-conta { margin-top: var(--e2); }
+.form > p { margin: 0; }
+.form div.campo-erro .link { min-height: 0; font-size: inherit; }
+details.resumo summary { min-height: var(--alvo); }
+.compra-topo .link, .bloco > .link { min-height: var(--alvo); }
+.cartao-form > .aviso-add { margin-bottom: 0; }
+[data-topo="simples"] .vazio .atalhos { justify-content: center; }
+.atalhos { display: flex; flex-wrap: wrap; gap: var(--e3); }

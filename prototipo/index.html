@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eCraft — Stencils e Pintura (esboço da home)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Gabarito:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=20261226112431">
+<link rel="stylesheet" href="fluxo.css?v=20261226112431">
+</head>
+<body data-pagina="home">
+<div id="slot-topo"></div>
+
+<main id="conteudo">
+
+  <!-- 1. Carrossel de campanha em tela cheia -->
+  <section class="hero" id="carrossel" aria-roledescription="carrossel" aria-label="Destaques da loja">
+    <div class="slides" id="slides" aria-live="off">
+
+      <div class="slide ativo" role="group" aria-roledescription="slide" aria-label="1 de 3">
+        <div class="hero-foto"><img style="--pos:70% 40%" src="assets/banner-pano-de-copa.webp" width="1866" height="842" alt="Mulher sorrindo pintando rosas cor-de-rosa em um pano de copa com pincel, ao lado de uma janela com flores"></div>
+        <div class="wrap"><div class="hero-texto">
+          <span class="etiqueta">Novidade da semana</span>
+          <h2 class="hero-titulo">Stencils feitos por nós, para o <em>seu próximo projeto</em></h2>
+          <p class="lead">Fazemos os stencils aqui e reunimos canetas, pincéis e termocolantes para você criar.</p>
+          <div class="cta"><a class="btn btn--grande" href="lista.html?d=stencils">Ver os stencils <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></a></div>
+        </div></div>
+      </div>
+
+      <div class="slide" role="group" aria-roledescription="slide" aria-label="2 de 3">
+        <div class="hero-foto"><img style="--pos:76% 40%" src="assets/banner-jogo-americano.webp" width="1866" height="842" alt="Mulher sorrindo pintando um jogo americano com o tema Hora do Café, com xícara e grãos de café, ao lado de pincéis e tintas" loading="lazy"></div>
+        <div class="wrap"><div class="hero-texto">
+          <span class="etiqueta">Pincéis e tintas</span>
+          <h2 class="hero-titulo">Para cada traço, <em>o pincel certo</em></h2>
+          <p class="lead">Pincéis de vários tamanhos para pintar do contorno ao menor detalhe.</p>
+          <div class="cta"><a class="btn btn--grande" href="lista.html?d=pinceis">Ver os pincéis <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></a></div>
+        </div></div>
+      </div>
+
+      <div class="slide" role="group" aria-roledescription="slide" aria-label="3 de 3">
+        <div class="hero-foto"><img style="--pos:72% 40%" src="assets/banner-bolsa.webp" width="1866" height="842" alt="Mulher sorrindo pintando uma bolsa de tecido com a estampa colorida de uma mãe com o filho no colo, com pincéis e tintas ao lado" loading="lazy"></div>
+        <div class="wrap"><div class="hero-texto">
+          <span class="etiqueta">Pintura criativa</span>
+          <h2 class="hero-titulo">Sua ideia, <em>pintada do seu jeito</em></h2>
+          <p class="lead">Canetas, tintas e pincéis para transformar o que você imagina em uma peça única, feita por você.</p>
+          <div class="cta"><a class="btn btn--grande" href="lista.html?d=canetas">Ver canetas de tecido <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></a></div>
+        </div></div>
+      </div>
+
+    </div>
+    <div class="barra-carrossel"><div class="wrap">
+      <button class="car-btn" type="button" id="car-ant" aria-label="Destaque anterior"><svg class="icone" aria-hidden="true" style="transform:scaleX(-1)"><use href="#ic-chev"/></svg></button>
+      <div class="car-pontos" role="group" aria-label="Escolher destaque">
+        <button type="button" class="ponto ativo" aria-label="Destaque 1" aria-current="true"></button>
+        <button type="button" class="ponto" aria-label="Destaque 2"></button>
+        <button type="button" class="ponto" aria-label="Destaque 3"></button>
+      </div>
+      <button class="car-btn" type="button" id="car-prox" aria-label="Próximo destaque"><svg class="icone" aria-hidden="true"><use href="#ic-chev"/></svg></button>
+    </div></div>
+  </section>
+
+  <!-- 2. Departamentos em cartões de foto -->
+  <section class="deptos-secao" id="departamentos" aria-labelledby="dep-t">
+    <div class="wrap">
+      <div class="secao-topo"><div><h2 id="dep-t">Compre por departamento</h2></div></div>
+      <ul class="d-lista">
+        <li><a class="d-card" href="lista.html?d=stencils"><span class="d-foto"><img src="assets/depto-stencils.webp" alt="" width="480" height="480"></span><span class="d-rodape"><span class="d-nome">Stencils</span></span></a></li>
+        <li><a class="d-card" href="lista.html?d=canetas"><span class="d-foto"><img src="assets/depto-canetas.webp" alt="" width="480" height="480"></span><span class="d-rodape"><span class="d-nome">Canetas de tecido</span></span></a></li>
+        <li><a class="d-card" href="lista.html?d=pinceis"><span class="d-foto"><img src="assets/depto-pinceis.webp" alt="" width="480" height="480"></span><span class="d-rodape"><span class="d-nome">Pincéis</span></span></a></li>
+        <li><a class="d-card" href="lista.html?d=termocolantes"><span class="d-foto"><img src="assets/depto-termocolantes.webp" alt="" width="480" height="480"></span><span class="d-rodape"><span class="d-nome">Termocolantes</span></span></a></li>
+        <li><a class="d-card d-card--saldao" href="lista.html?d=saldao"><span class="d-foto"><img src="assets/depto-saldao.webp" alt="" width="480" height="480"></span><span class="d-rodape"><span class="d-nome"><svg class="icone" aria-hidden="true"><use href="#ic-etiqueta"/></svg>Saldão</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Novidades -->
+  <section class="secao secao--painel" id="novidades" aria-labelledby="nov-t">
+    <div class="wrap"><div class="painel">
+      <div class="secao-topo">
+        <div><h2 id="nov-t">Novidades</h2><p>Chegaram há pouco na loja</p></div>
+        <a class="link-seta" href="lista.html?novidades=1">Ver todas as novidades <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></a>
+      </div>
+      <div class="produtos-grade">
+        <article class="produto">
+          <div class="foto foto--img"><span class="selo">Novo</span><img src="assets/stencil-flores-campo.webp" alt="Stencil Flores do Campo: hortênsia, girassol e outras flores" width="800" height="800"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="flores-do-campo"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=flores-do-campo">Stencil Flores do Campo, 20 x 20 cm</a></h3><p class="preco">R$ 24,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+        <article class="produto">
+          <div class="foto foto--img"><span class="selo">Novo</span><img src="assets/produto-canetas-12-cores.webp" alt="Canetas para tecido rosa, azul e verde, com riscos de cor no tecido" width="640" height="640"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="canetas-cores"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=canetas-cores">Caneta para tecido ponta fina, 12 cores</a></h3><p class="preco">R$ 39,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+        <article class="produto">
+          <div class="foto foto--img"><img src="assets/produto-pincel-chato.webp" alt="Pincel chato com cerdas macias e cabo azul" width="640" height="640"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="pincel-chato"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=pincel-chato">Pincel chato nº 12, cerda sintética</a></h3><p class="preco">R$ 12,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+        <article class="produto">
+          <div class="foto foto--img"><span class="selo selo--saldao">Saldão</span><img src="assets/produto-papel-termocolante.webp" alt="Papel termocolante com borboleta bordada sendo passado a ferro sobre tecido" width="640" height="640"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="papel-termocolante"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=papel-termocolante">Papel termocolante A4, 5 folhas</a></h3><p class="preco">R$ 14,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 5. Como comprar -->
+  <section class="como" aria-labelledby="como-t">
+    <div class="wrap">
+      <figure class="como-foto"><img src="assets/como-comprar.webp" alt="Senhora sorrindo ao fazer uma compra pelo celular, com o cartão na mão, em seu ateliê" width="900" height="900" loading="lazy"></figure>
+      <div class="como-corpo">
+        <div>
+          <h2 id="como-t">Comprar é simples</h2>
+          <p>Em 3 passos. Se tiver dúvida, o botão de ajuda está sempre no canto da tela.</p>
+          <a class="btn" href="ajuda.html#comprar">Ver o passo a passo</a>
+        </div>
+        <ol class="passos">
+          <li><strong>Escolha</strong><span>Procure o produto e a opção, como cor ou tamanho.</span></li>
+          <li><strong>Confira o frete</strong><span>Digite o CEP e veja o valor e o prazo antes de pagar.</span></li>
+          <li><strong>Pague</strong><span>Pix, cartão ou boleto, em ambiente seguro do Mercado Pago.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Mais vendidos -->
+  <section class="secao" aria-labelledby="mv-t">
+    <div class="wrap">
+      <div class="secao-topo">
+        <div><h2 id="mv-t">Mais vendidos</h2><p>Os preferidos de quem pinta e borda</p></div>
+        <a class="link-seta" href="lista.html">Ver todos <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></a>
+      </div>
+      <div class="produtos-grade">
+        <article class="produto">
+          <div class="foto foto--img"><img src="assets/stencil-coracao-mae.webp" alt="Stencil coração rendado com a frase Mãe, eu te amo" width="800" height="800"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="coracao-mae"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=coracao-mae">Stencil Coração Mãe, 30 x 30 cm</a></h3><p class="preco">R$ 32,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+        <article class="produto">
+          <div class="foto foto--img"><img src="assets/produto-kit-pinceis.webp" alt="Três pincéis de cabo azul: chato, redondo e ponta fina" width="640" height="640"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="kit-pinceis"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=kit-pinceis">Kit 3 pincéis: chato, redondo e ponta fina</a></h3><p class="preco">R$ 54,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+        <article class="produto">
+          <div class="foto foto--img"><img src="assets/produto-caneta-rosa.webp" alt="Caneta para tecido rosa com risco de cor no tecido" width="640" height="640"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="caneta-rosa"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=caneta-rosa">Caneta para tecido, rosa</a></h3><p class="preco">R$ 14,90</p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+        <article class="produto">
+          <div class="foto foto--img"><img src="assets/stencil-colecao.webp" alt="Coleção com quatro stencils: orquídeas, frase O Sol nasce pra todos, mulher com borboletas e cisnes" width="800" height="800"></div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Favoritar" data-fav="colecao-decorativos"><svg class="icone" aria-hidden="true"><use href="#ic-coracao"/></svg><span>Favoritar</span></button>
+          <div class="info"><h3><a href="produto.html?id=colecao-decorativos">Coleção Stencils Decorativos, 4 peças</a></h3><p class="preco">R$ 129,90</p><p class="parcela">ou <b>3x de R$ 43,30 sem juros</b></p></div>
+          <span class="ver-opcoes">Ver opções <svg class="icone" aria-hidden="true"><use href="#ic-seta"/></svg></span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="slot-rodape"></div>
+<script src="dados.js?v=20261226112431"></script>
+<script src="loja.js?v=20261226112431"></script>
+<script src="app.js?v=20261226112431"></script>
+</body>
+</html>

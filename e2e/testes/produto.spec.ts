@@ -1,0 +1,66 @@
+import { conferirAcesso, expect, test } from './apoio'
+
+test('trocar a opção muda preço e estoque, e a indisponível não é escolhível', async ({ page }) => {
+  await page.goto('/produto/flores-do-campo')
+  const info = page.locator('.info-produto')
+  await expect(info.locator('.preco')).toHaveText('R$ 24,90')
+  await expect(page.getByRole('button', { name: '30 x 30 cm, indisponível' })).toBeDisabled()
+  await page.getByRole('button', { name: '15 x 15 cm' }).click()
+  await expect(info.locator('.preco')).toHaveText('R$ 18,90')
+  await page.goto('/produto/cisnes')
+  await expect(page.getByText('Só 3 unidades em estoque.')).toBeVisible()
+  await page.getByRole('button', { name: '30 x 30 cm' }).click()
+  await expect(page.getByText('Só 2 unidades em estoque.')).toBeVisible()
+  await expect(info.locator('.preco')).toHaveText('R$ 19,90')
+})
+
+test('calcula o frete: CEP errado, frete pago e frete grátis só no mais barato', async ({ page }) => {
+  await page.goto('/produto/colecao-decorativos')
+  const cep = page.getByRole('textbox', { name: 'Seu CEP' })
+  await cep.fill('0100')
+  await page.getByRole('button', { name: 'Calcular' }).click()
+  await expect(page.getByText('Confira o CEP: ele tem 8 números.')).toBeVisible()
+  await cep.fill('01001000')
+  await expect(cep).toHaveValue('01001-000')
+  await page.getByRole('button', { name: 'Calcular' }).click()
+  const opcoes = page.locator('.fretes li')
+  await expect(opcoes.first()).toContainText('Grátis')
+  await expect(opcoes.first()).toContainText('5 a 7 dias úteis')
+  await expect(opcoes.last()).toContainText('R$ 22,90')
+  await page.getByRole('button', { name: '20 x 20 cm' }).click()
+  await expect(opcoes.first()).toContainText('R$ 14,90')
+  await expect(page.locator('.falta')).toContainText('Faltam R$ 10,10')
+  await page.reload()
+  await expect(opcoes).toHaveCount(2)
+})
+
+test('adiciona, avisa e mostra a quantidade no topo', async ({ page }) => {
+  await page.goto('/produto/orquideas')
+  await page.getByRole('button', { name: 'Aumentar quantidade' }).click()
+  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click()
+  await expect(page.getByText('Pronto!')).toBeInViewport()
+  await expect(page.locator('.acao .num')).toHaveText(/^2/)
+})
+
+test('no celular, a compra fica presa no pé da tela depois do botão', async ({ page }, { project }) => {
+  test.skip(project.name !== 'celular')
+  await page.goto('/produto/orquideas')
+  await expect(page.locator('.info-produto .add')).toBeVisible()
+  await expect(page.locator('.compra-fixa')).toHaveCount(0)
+  await page.getByRole('heading', { name: 'Combine com' }).scrollIntoViewIfNeeded()
+  const barra = page.locator('.compra-fixa')
+  await expect(barra).toBeInViewport()
+  const [ajuda, fixa] = [await page.locator('.ajuda-btn').boundingBox(), await barra.boundingBox()]
+  expect((ajuda?.y ?? 0) + (ajuda?.height ?? 0)).toBeLessThanOrEqual(fixa?.y ?? 0)
+  await barra.getByRole('button').click()
+  await expect(page.getByText('Pronto!')).toBeInViewport()
+})
+
+test('acessibilidade do produto', async ({ page }) => {
+  await page.goto('/produto/flores-do-campo')
+  await page.getByRole('textbox', { name: 'Seu CEP' }).fill('01001000')
+  await page.getByRole('button', { name: 'Calcular' }).click()
+  await expect(page.locator('.fretes li')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click()
+  await conferirAcesso(page)
+})

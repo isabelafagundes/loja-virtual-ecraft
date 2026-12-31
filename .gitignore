@@ -1,0 +1,12 @@
+.env
+node_modules/
+dist/
+backend/bin/
+e2e/resultados/
+e2e/relatorio/
+tmp/
+.banco/
+.emails/
+.fotos/
+*.tsbuildinfo
+.claude/settings.local.json

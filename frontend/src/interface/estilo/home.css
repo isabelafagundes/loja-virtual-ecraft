@@ -1,0 +1,72 @@
+/* Home. Vem do protótipo aprovado. */
+:root { --banner-fundo: #01223e; }
+/* ---------- hero (tela cheia) ---------- */
+.hero { position: relative; background: var(--banner-fundo); overflow: hidden; }
+.hero .slide > .wrap { position: absolute; inset: 0; z-index: 1; margin-inline: auto; display: flex; flex-direction: column; justify-content: center; padding-block: 1rem 4.4rem; }
+.hero-texto { max-width: 44rem; }
+.hero-foto { display: block; }
+.hero-foto img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(32rem, 64vh); margin-left: auto; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20%); mask-image: linear-gradient(90deg, transparent 0, #000 20%); }
+.etiqueta { display: block; font: 600 0.9rem var(--fonte-texto); letter-spacing: 0.08em; text-transform: uppercase; color: oklch(0.82 0.09 245); margin-bottom: var(--e4); }
+.hero .hero-titulo { text-wrap: balance; color: var(--branco); font-size: clamp(2.1rem, 1.2rem + 3vw, 3.3rem); font-weight: 600; max-width: 16ch; line-height: 1.1; }
+.hero .hero-titulo em { font-style: normal; color: oklch(0.84 0.09 240); }
+.hero p.lead { font-size: 1.2rem; color: oklch(0.92 0.02 250); max-width: 30rem; margin-top: var(--e4); }
+.hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e5); margin-top: var(--e6); }
+
+/* ---------- departamentos em cartões de foto ---------- */
+.deptos-secao { padding-block: var(--e7); }
+.deptos-secao .secao-topo { margin-bottom: var(--e5); }
+.deptos-secao .secao-topo h2 { font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2rem); }
+.d-lista { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e4); list-style: none; margin: 0; padding: 0; }
+.d-lista li { display: flex; min-width: 0; }
+.d-card { flex: 1; display: flex; flex-direction: column; text-decoration: none; color: var(--tinta); background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; transition: border-color 0.18s, box-shadow 0.2s, transform 0.2s cubic-bezier(.25,1,.5,1); }
+.d-foto { display: block; aspect-ratio: 4 / 4.2; overflow: hidden; }
+.d-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(.25,1,.5,1); }
+.d-rodape { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); padding: var(--e4); min-height: 4rem; }
+.d-nome { display: inline-flex; align-items: center; gap: 0.4rem; font: 600 1.1rem/1.2 var(--fonte-titulo); }
+.d-nome .icone { width: 1.2rem; height: 1.2rem; }
+.d-seta { flex: none; width: 1.4rem; height: 1.4rem; color: var(--azul); }
+.d-card:hover { border-color: var(--azul); box-shadow: 0 10px 24px oklch(0.3 0.08 250 / 0.14); transform: translateY(-3px); }
+.d-card:hover .d-foto img { transform: scale(1.05); }
+.d-card--saldao { border-color: var(--ambar); }
+.d-card--saldao .d-rodape { background: var(--ambar-50); }
+@media (prefers-reduced-motion: reduce) { .d-card:hover, .d-card:hover .d-foto img { transform: none; } }
+/* ---------- como comprar ---------- */
+.como { background: var(--azul); color: var(--branco); }
+.como .wrap { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: var(--e7); padding-block: clamp(2.5rem, 5vw, 4rem); align-items: center; }
+.como-foto { margin: 0; aspect-ratio: 1; border-radius: var(--raio); overflow: hidden; box-shadow: 0 12px 30px oklch(0.25 0.12 262 / .35); }
+.como-foto img { width: 100%; height: 100%; object-fit: cover; }
+.como-corpo { display: flex; flex-direction: column; gap: var(--e6); min-width: 0; }
+.como h2 { color: var(--branco); font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.2rem); font-weight: 600; }
+.como h2 + p { margin-top: var(--e3); color: oklch(0.93 0.03 262); font-size: 1.1rem; }
+.como .btn { background: var(--branco); color: var(--azul-escuro); border-color: var(--branco); margin-top: var(--e5); }
+.como .btn:hover { background: var(--azul-100); border-color: var(--azul-100); }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e4); counter-reset: passo; }
+.passos li { counter-increment: passo; background: oklch(0.52 0.17 262); border: 1px solid oklch(0.62 0.12 262); border-radius: var(--raio); padding: var(--e4) var(--e4) var(--e5); }
+.passos li::before { content: counter(passo); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; background: var(--branco); color: var(--azul-escuro); font: 600 1.3rem var(--fonte-titulo); margin-bottom: var(--e3); }
+.passos strong { display: block; font-size: 1.15rem; font-family: var(--fonte-titulo); }
+.passos span { display: block; margin-top: var(--e1); color: oklch(0.95 0.02 262); }
+/* ---------- carrossel do banner ---------- */
+.slides { display: grid; }
+.slide { grid-area: 1 / 1; position: relative; opacity: 0; visibility: hidden; transition: opacity 0.7s cubic-bezier(.25,1,.5,1), visibility 0s linear 0.7s; }
+.slide.ativo { opacity: 1; visibility: visible; transition: opacity 0.7s cubic-bezier(.25,1,.5,1), visibility 0s; }
+.barra-carrossel { position: absolute; left: 0; right: 0; bottom: 1.1rem; z-index: 3; pointer-events: none; }
+.barra-carrossel .wrap { display: flex; align-items: center; gap: var(--e3); }
+.barra-carrossel .wrap > * { pointer-events: auto; }
+.barra-carrossel .wrap { gap: 0; }
+.car-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--alvo); height: var(--alvo); padding: 0; color: var(--branco); background: none; border: 0; border-radius: 50%; opacity: 0.6; cursor: pointer; transition: opacity 0.2s, background 0.2s; }
+.car-btn:hover, .car-btn:focus-visible { opacity: 1; background: rgba(255,255,255,.14); }
+.car-btn .icone { width: 1.4rem; height: 1.4rem; stroke-width: 1.6; }
+.car-pontos { display: flex; align-items: center; }
+.ponto { width: var(--alvo); height: var(--alvo); padding: 0; background: none; border: 0; cursor: pointer; display: grid; place-items: center; }
+.ponto::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: rgba(255,255,255,.45); transition: width 0.25s cubic-bezier(.25,1,.5,1), background 0.25s; }
+.ponto.ativo::before { width: 1.6rem; border-radius: 999px; background: var(--branco); }
+@media (prefers-reduced-motion: reduce) { .slide, .slide.ativo { transition: none; } }
+/* ---------- Novidades em painel branco (direção 4 do repensar-tela) ---------- */
+.secao--painel { padding-block: 0 var(--e8); }
+.painel { background: var(--branco); border: 1px solid var(--linha); border-radius: 1.75rem; padding: var(--e7); box-shadow: 0 18px 40px oklch(0.3 0.1 262 / .08); }
+.painel .secao-topo { margin-bottom: var(--e6); }
+@media (max-width: 56rem) {
+  .secao--painel { padding-bottom: var(--e6); }
+  .painel { padding: var(--e5) var(--e4); border-radius: 1.25rem; }
+  .painel .secao-topo { margin-bottom: var(--e5); }
+}

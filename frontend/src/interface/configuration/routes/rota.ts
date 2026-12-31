@@ -1,0 +1,38 @@
+// Uma página nova também entra em backend/application/component/pagina.component.go, senão responde 404.
+export const rota = {
+  home: '/',
+  produtos: '/produtos',
+  novidades: '/novidades',
+  saldao: '/saldao',
+  busca: (texto: string) => `/busca?${new URLSearchParams({ q: texto }).toString()}`,
+  departamento: (id: string, sub = '') => `/departamento/${id}${sub && `/${sub}`}`,
+  produto: (endereco: string) => `/produto/${endereco}`,
+  carrinho: '/carrinho',
+  compra: '/compra',
+  entrega: '/compra/entrega',
+  revisao: '/compra/revisao',
+  pagamentoSimulado: (codigo: string) => `/pagamento-simulado/${codigo}`,
+  pedido: (codigo: string) => `/pedido/${codigo}`,
+  conta: '/conta',
+  meusDados: '/conta/dados',
+  /** Use "novo" para adicionar. */
+  endereco: (id: string) => `/conta/enderecos/${id}`,
+  excluirConta: '/conta/excluir',
+  /** volta: a página para onde ir depois. favorito: o produto a guardar quando ela entrar. */
+  entrar: (volta = '', favorito = '') => `/entrar${volta && `?${new URLSearchParams({ volta, ...(favorito && { favorito }) }).toString()}`}`,
+  entrarPorLink: (codigo: string) => `/entrar/${codigo}`,
+  voltaDoGoogle: (code: string, state: string) => `/entrar/google?${new URLSearchParams({ code, state }).toString()}`,
+  favoritos: '/favoritos',
+  painel: {
+    inicio: '/painel',
+    pessoas: '/painel/pessoas',
+    produtos: '/painel/produtos',
+    produto: (id: string) => `/painel/produtos/${encodeURIComponent(id)}`,
+    novoProduto: '/painel/produtos/novo',
+    copiarProduto: (id: string) => `/painel/produtos/novo?copia=${encodeURIComponent(id)}`,
+    departamentos: '/painel/departamentos',
+    departamento: (id: string) => `/painel/departamentos/${encodeURIComponent(id)}`,
+    novoDepartamento: '/painel/departamentos/novo',
+  },
+  ajuda: (assunto = '') => `/ajuda${assunto && `#${assunto}`}`,
+} as const

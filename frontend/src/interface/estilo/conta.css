@@ -1,0 +1,36 @@
+/* Entrar, minha conta e favoritos. Vem do protótipo aprovado. */
+.entrar { max-width: 38rem; margin: var(--e6) auto 0; }
+.entrar > p { margin-top: var(--e3); color: var(--tinta-2); overflow-wrap: anywhere; }
+.entrar > .btn { margin-top: var(--e5); }
+.entrar > .ou + .btn { margin-top: 0; }
+.logo-google { width: 1.4rem; height: 1.4rem; margin-right: 0.25rem; }
+.ou { display: flex; align-items: center; gap: var(--e3); margin-block: var(--e4) !important; }
+.ou::before, .ou::after { content: ""; flex: 1; border-top: 1px solid var(--linha); }
+
+.pedidos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); }
+.pedidos a { display: flex; align-items: center; gap: var(--e4); padding: var(--e4); color: var(--tinta); text-decoration: none; background: var(--branco); border: 1px solid var(--linha); border-radius: 1rem; }
+.pedidos a:hover { border-color: var(--azul); }
+.pedidos a > span:nth-child(2) { flex: 1; min-width: 0; }
+.pedidos strong { display: block; font: 600 1.15rem var(--fonte-titulo); }
+.pedidos em { display: block; font-style: normal; font-weight: 600; color: var(--azul); }
+.pedidos em.ruim { color: var(--erro); }
+.pedidos .ver { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--azul); font-weight: 600; white-space: nowrap; }
+@media (max-width: 40rem) { .pedidos a { flex-wrap: wrap; } }
+
+.titulo-parte { margin-bottom: var(--e3); font-size: 1.35rem; }
+.parte { margin-top: var(--e5); }
+.enderecos { list-style: none; margin: 0 0 var(--e4); padding: 0; }
+.enderecos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e4); padding-block: var(--e3); border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+.enderecos strong { display: block; color: var(--azul); }
+.resumo .botoes { display: grid; justify-items: start; gap: var(--e3); margin-top: var(--e5); }
+.marcar { display: flex; align-items: center; gap: var(--e3); min-height: var(--alvo); cursor: pointer; }
+.marcar input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--azul); }
+.excluir ul { margin-block: var(--e4); padding-left: 1.4rem; display: grid; gap: var(--e2); }
+.excluir .atalhos { justify-content: start; margin-top: var(--e5); }
+
+.fav-linha { margin-top: var(--e3); }
+.fav-linha .fav { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: var(--alvo); padding: 0.45rem 1.2rem; background: transparent; border: 1.5px solid var(--azul); border-radius: var(--raio-btn); color: var(--azul); font: 600 1.0625rem var(--fonte-texto); cursor: pointer; }
+.fav-linha .fav[aria-pressed="true"] svg { fill: currentColor; }
+.fav-falha { color: var(--erro); font-weight: 600; }
+.produto .fav-falha { position: relative; z-index: 2; padding-inline: var(--e3); }
+.fav-falha:empty { display: none; }

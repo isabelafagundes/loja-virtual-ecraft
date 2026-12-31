@@ -1,0 +1,42 @@
+/* As variáveis de cor, fonte e medida vêm de domain/tema. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: calc(var(--texto-base) * var(--zoom)); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--fonte-texto); color: var(--tinta); background: var(--papel); line-height: 1.55; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--azul); text-underline-offset: 0.2em; }
+h1, h2, h3, h4 { margin: 0; color: var(--tinta); font-family: var(--fonte-titulo); font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; border-radius: 4px; }
+main:focus, .ajuda-painel:focus, main h1:focus { outline: none; }
+
+.wrap { width: 100%; max-width: var(--largura); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+main.wrap { padding-bottom: var(--e6); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pular { position: fixed; top: -10rem; left: var(--e4); z-index: 60; padding: var(--e3) var(--e5); background: var(--branco); border: 2px solid var(--azul); border-radius: var(--raio-btn); font-weight: 600; }
+.pular:focus { top: var(--e3); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: var(--alvo); padding: 0.45rem 1.2rem; border: 1.5px solid var(--azul); border-radius: var(--raio-btn); background: var(--azul); color: var(--branco); font: 600 1.0625rem/1.2 var(--fonte-texto); text-align: center; text-decoration: none; cursor: pointer; transition: background 0.18s, color 0.18s; }
+.btn:hover { background: var(--azul-escuro); border-color: var(--azul-escuro); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: var(--azul-100); border-color: var(--linha); color: var(--tinta-2); cursor: not-allowed; }
+.btn--sec { background: transparent; color: var(--azul); }
+.btn--sec:hover { background: var(--azul-100); color: var(--azul-escuro); }
+.btn--grande { min-height: 3.1rem; padding-inline: 1.6rem; font-size: 1.1rem; }
+.btn--cheio { width: 100%; }
+.link-seta { display: inline-flex; align-items: center; gap: var(--e2); min-height: 3rem; font-weight: 600; text-decoration: none; }
+.link-seta:hover { text-decoration: underline; }
+.link { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0; border: 0; background: none; color: var(--azul); font: 600 1rem var(--fonte-texto); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.link:hover { color: var(--azul-escuro); }
+.icone { flex: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.titulo-tela { margin-bottom: var(--e5); font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.35rem); }
+
+.tela-vazia { padding-block: var(--e6); }
+.vazio { display: grid; justify-items: center; gap: var(--e3); padding: var(--e7) var(--e4); border: 1px solid var(--linha); border-radius: 1.25rem; background: var(--branco); text-align: center; }
+.vazio-flor { width: 5.5rem; height: 5.5rem; color: var(--azul); }
+.vazio-desenho { width: 10rem; height: auto; }
+.vazio :is(h1, h2) { font-size: 1.6rem; overflow-wrap: anywhere; }
+.vazio p { max-width: 32rem; margin-bottom: var(--e3); color: var(--tinta-2); }
+.atalhos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e3); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

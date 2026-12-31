@@ -1,0 +1,65 @@
+import { emReais } from '../../../domain/dinheiro'
+import type { LinhaDoEstoque, PedidoParaSeparar } from '../../../domain/painel'
+import { emData } from '../../../domain/pedido'
+import { useModulo } from '../../configuration/module/app.module'
+import { usePainel } from '../../util/use-painel'
+import { Carregado } from '../../widget/painel/Carregado'
+
+export function InicioPage() {
+  const { painel, painelService } = useModulo()
+  const recurso = usePainel(painel.inicio, 'inicio', () => painelService.obterInicio())
+  return (
+    <>
+      <title>Painel — eCraft</title>
+      <h1 className="titulo-tela">O que fazer hoje</h1>
+      <Carregado recurso={recurso}>{({ paraSeparar, estoqueBaixo }) => (
+        <>
+          <ParaSeparar pedidos={paraSeparar} />
+          <EstoqueBaixo linhas={estoqueBaixo} />
+        </>
+      )}</Carregado>
+    </>
+  )
+}
+
+function ParaSeparar({ pedidos }: { pedidos: PedidoParaSeparar[] }) {
+  return (
+    <section aria-labelledby="titulo-separar">
+      <h2 className="titulo-parte" id="titulo-separar">Pedidos para separar ({pedidos.length})</h2>
+      {pedidos.length === 0 ? <p>Nenhum pedido pago esperando. Quando alguém pagar, ele aparece aqui.</p> : (
+        <div className="tabela-caixa"><table className="tabela">
+          <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">O que separar</th><th scope="col">Entrega</th><th scope="col" className="numero">Total</th></tr></thead>
+          <tbody>{pedidos.map(({ numero, criadoEm, nome, itens, entrega, totalCentavos }) => (
+            <tr key={numero}>
+              <th scope="row">{numero}<span className="menor">{emData(criadoEm)}</span></th>
+              <td data-rotulo="Cliente">{nome}</td>
+              <td data-rotulo="Separar"><ul>{itens.map((item) => <li key={item.sku}><strong>{item.quantidade} ×</strong> {item.nome}{item.opcao && `, ${item.opcao}`} <span className="menor">{item.sku}</span></li>)}</ul></td>
+              <td data-rotulo="Entrega">{entrega}</td>
+              <td data-rotulo="Total" className="numero">{emReais(totalCentavos)}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </section>
+  )
+}
+
+function EstoqueBaixo({ linhas }: { linhas: LinhaDoEstoque[] }) {
+  return (
+    <section className="parte" aria-labelledby="titulo-baixo">
+      <h2 className="titulo-parte" id="titulo-baixo">Estoque baixo ({linhas.length})</h2>
+      {linhas.length === 0 ? <p>Tudo com boa quantidade.</p> : (
+        <div className="tabela-caixa"><table className="tabela">
+          <thead><tr><th scope="col">Produto</th><th scope="col">Código</th><th scope="col" className="numero">Para vender</th></tr></thead>
+          <tbody>{linhas.map(({ sku, nome, opcao, disponivel }) => (
+            <tr key={sku}>
+              <th scope="row">{nome}{opcao && <span className="menor">{opcao}</span>}</th>
+              <td data-rotulo="Código">{sku}</td>
+              <td data-rotulo="Para vender" className="numero">{disponivel > 0 ? disponivel : <em className="ruim">Esgotado</em>}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,746 @@
+{
+  "aviso": "Catálogo de exemplo. Preços, estoque, medidas, marcas e textos são fictícios.",
+  "departamentos": [
+    {
+      "id": "stencils",
+      "nome": "Stencils",
+      "frase": "Feitos por nós, para tecido, madeira, papel e parede.",
+      "foto": "depto-stencils.webp",
+      "ordem": 0,
+      "subdepartamentos": [
+        {
+          "id": "croche",
+          "nome": "Crochê"
+        },
+        {
+          "id": "barrado",
+          "nome": "Barrado"
+        },
+        {
+          "id": "centro",
+          "nome": "Centro"
+        },
+        {
+          "id": "baby",
+          "nome": "Baby"
+        },
+        {
+          "id": "frases",
+          "nome": "Frases"
+        }
+      ]
+    },
+    {
+      "id": "canetas",
+      "nome": "Canetas de tecido",
+      "frase": "Para contornar, escrever e colorir no tecido.",
+      "foto": "depto-canetas.webp",
+      "ordem": 1,
+      "subdepartamentos": []
+    },
+    {
+      "id": "pinceis",
+      "nome": "Pincéis",
+      "frase": "Do contorno ao menor detalhe.",
+      "foto": "depto-pinceis.webp",
+      "ordem": 2,
+      "subdepartamentos": []
+    },
+    {
+      "id": "termocolantes",
+      "nome": "Termocolantes",
+      "frase": "Para aplicar com o ferro de passar.",
+      "foto": "depto-termocolantes.webp",
+      "ordem": 3,
+      "subdepartamentos": []
+    }
+  ],
+  "produtos": [
+    {
+      "id": "exemplo-01",
+      "codigo": "ST-001",
+      "endereco": "flores-do-campo",
+      "nome": "Stencil Flores do Campo",
+      "descricao": "Stencil de flores do campo para pintar em tecido, madeira, papel e parede. Feito pela nossa família em material resistente, que pode ser lavado e usado de novo muitas vezes.\n\nAcompanha um guia curto de como usar. Combine com as canetas de tecido e os pincéis do site.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/centro",
+        "stencils/barrado"
+      ],
+      "rotuloOpcao": "Tamanho",
+      "variacoes": [
+        {
+          "sku": "ST-001-1",
+          "opcao": "15 x 15 cm",
+          "precoCentavos": 1890,
+          "pesoGramas": 40,
+          "larguraMm": 150,
+          "alturaMm": 10,
+          "comprimentoMm": 150,
+          "principal": false
+        },
+        {
+          "sku": "ST-001-2",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 2490,
+          "pesoGramas": 40,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": true
+        },
+        {
+          "sku": "ST-001-3",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 3290,
+          "pesoGramas": 40,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": false
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-flores-campo.webp",
+          "descricao": "Stencil Flores do Campo: hortênsia, girassol e outras flores"
+        },
+        {
+          "arquivo": "stencil-flores-campo-hortensia.webp",
+          "descricao": "Detalhe da hortênsia"
+        },
+        {
+          "arquivo": "stencil-flores-campo-girassol.webp",
+          "descricao": "Detalhe do girassol"
+        },
+        {
+          "arquivo": "stencil-flores-campo-lirio.webp",
+          "descricao": "Detalhe do lírio"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": false,
+      "novidade": true
+    },
+    {
+      "id": "exemplo-02",
+      "codigo": "ST-002",
+      "endereco": "coracao-mae",
+      "nome": "Stencil Coração Mãe",
+      "descricao": "Coração rendado com a frase “Mãe, eu te amo”. Fica lindo em pano de copa, almofada e quadrinho de madeira.\n\nPode ser lavado e usado de novo muitas vezes.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/croche",
+        "stencils/frases"
+      ],
+      "rotuloOpcao": "Tamanho",
+      "variacoes": [
+        {
+          "sku": "ST-002-1",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 2490,
+          "pesoGramas": 60,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": false
+        },
+        {
+          "sku": "ST-002-2",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 3290,
+          "pesoGramas": 60,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": true
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-coracao-mae.webp",
+          "descricao": "Stencil coração rendado com a frase Mãe, eu te amo"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-03",
+      "codigo": "ST-010",
+      "endereco": "colecao-decorativos",
+      "nome": "Coleção Stencils Decorativos, 4 peças",
+      "descricao": "Quatro stencils da casa em um conjunto só: Orquídeas, O Sol nasce pra todos, Mulher com Borboletas e Cisnes.\n\nUm bom presente para quem gosta de pintar.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/centro",
+        "stencils/frases"
+      ],
+      "rotuloOpcao": "Tamanho de cada peça",
+      "variacoes": [
+        {
+          "sku": "ST-010-1",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 8990,
+          "pesoGramas": 240,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": false
+        },
+        {
+          "sku": "ST-010-2",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 12990,
+          "pesoGramas": 240,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": true
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-colecao.webp",
+          "descricao": "Coleção com quatro stencils: orquídeas, frase O Sol nasce pra todos, mulher com borboletas e cisnes"
+        },
+        {
+          "arquivo": "stencil-orquideas.webp",
+          "descricao": "Stencil Orquídeas"
+        },
+        {
+          "arquivo": "stencil-sol.webp",
+          "descricao": "Stencil O Sol nasce pra todos"
+        },
+        {
+          "arquivo": "stencil-mulher-borboletas.webp",
+          "descricao": "Stencil Mulher com Borboletas"
+        },
+        {
+          "arquivo": "stencil-cisnes.webp",
+          "descricao": "Stencil Cisnes"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Peças",
+          "valor": "4 stencils"
+        },
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-04",
+      "codigo": "ST-003",
+      "endereco": "orquideas",
+      "nome": "Stencil Orquídeas",
+      "descricao": "Orquídeas para pintar em tecido, madeira, papel e parede.\n\nPode ser lavado e usado de novo muitas vezes.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/centro"
+      ],
+      "rotuloOpcao": "Tamanho",
+      "variacoes": [
+        {
+          "sku": "ST-003-1",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 2490,
+          "pesoGramas": 60,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": false
+        },
+        {
+          "sku": "ST-003-2",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 3290,
+          "pesoGramas": 60,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": true
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-orquideas.webp",
+          "descricao": "Stencil com desenho de orquídeas"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-05",
+      "codigo": "ST-004",
+      "endereco": "sol-nasce",
+      "nome": "Stencil O Sol nasce pra todos",
+      "descricao": "Uma frase alegre para quadrinhos, placas de madeira e panos de copa.\n\nPode ser lavado e usado de novo muitas vezes.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/frases"
+      ],
+      "rotuloOpcao": "Tamanho",
+      "variacoes": [
+        {
+          "sku": "ST-004-1",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 2490,
+          "pesoGramas": 60,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": false
+        },
+        {
+          "sku": "ST-004-2",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 3290,
+          "pesoGramas": 60,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": true
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-sol.webp",
+          "descricao": "Stencil com a frase O Sol nasce pra todos"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": false,
+      "novidade": true
+    },
+    {
+      "id": "exemplo-06",
+      "codigo": "ST-005",
+      "endereco": "mulher-borboletas",
+      "nome": "Stencil Mulher com Borboletas",
+      "descricao": "Um desenho delicado para bolsas de tecido, almofadas e quadros.\n\nPode ser lavado e usado de novo muitas vezes.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/centro"
+      ],
+      "rotuloOpcao": "Tamanho",
+      "variacoes": [
+        {
+          "sku": "ST-005-1",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 2490,
+          "pesoGramas": 60,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": false
+        },
+        {
+          "sku": "ST-005-2",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 3290,
+          "pesoGramas": 60,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": true
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-mulher-borboletas.webp",
+          "descricao": "Stencil com o rosto de uma mulher e borboletas"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-07",
+      "codigo": "ST-006",
+      "endereco": "cisnes",
+      "nome": "Stencil Cisnes",
+      "descricao": "Cisnes para toalhas de banho, panos e quadros. Últimas peças, com preço de Saldão.\n\nPode ser lavado e usado de novo muitas vezes.",
+      "marca": "eCraft",
+      "departamentos": [
+        "stencils"
+      ],
+      "subdepartamentos": [
+        "stencils/barrado",
+        "stencils/baby"
+      ],
+      "rotuloOpcao": "Tamanho",
+      "variacoes": [
+        {
+          "sku": "ST-006-1",
+          "opcao": "20 x 20 cm",
+          "precoCentavos": 1590,
+          "pesoGramas": 40,
+          "larguraMm": 200,
+          "alturaMm": 10,
+          "comprimentoMm": 200,
+          "principal": true
+        },
+        {
+          "sku": "ST-006-2",
+          "opcao": "30 x 30 cm",
+          "precoCentavos": 1990,
+          "pesoGramas": 40,
+          "larguraMm": 300,
+          "alturaMm": 10,
+          "comprimentoMm": 300,
+          "principal": false
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "stencil-cisnes.webp",
+          "descricao": "Stencil com desenho de cisnes"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Material",
+          "valor": "Plástico PET"
+        }
+      ],
+      "saldao": true,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-08",
+      "codigo": "CN-001",
+      "endereco": "canetas-cores",
+      "nome": "Caneta para tecido ponta fina",
+      "descricao": "Canetas de ponta fina para contornos, nomes e detalhes em tecido.\n\nCombine com os nossos stencils para fazer o contorno do desenho.",
+      "marca": "Marca de exemplo",
+      "departamentos": [
+        "canetas"
+      ],
+      "subdepartamentos": [],
+      "rotuloOpcao": "Conjunto",
+      "variacoes": [
+        {
+          "sku": "CN-001-1",
+          "opcao": "6 cores",
+          "precoCentavos": 2290,
+          "pesoGramas": 120,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": false
+        },
+        {
+          "sku": "CN-001-2",
+          "opcao": "12 cores",
+          "precoCentavos": 3990,
+          "pesoGramas": 120,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": true
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "produto-canetas-12-cores.webp",
+          "descricao": "Doze canetas para tecido de ponta dupla, uma de cada cor"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Ponta",
+          "valor": "Fina"
+        }
+      ],
+      "saldao": false,
+      "novidade": true
+    },
+    {
+      "id": "exemplo-09",
+      "codigo": "CN-002",
+      "endereco": "caneta-rosa",
+      "nome": "Caneta para tecido, rosa",
+      "descricao": "Caneta rosa para escrever e colorir em tecido.\n\nBoa para flores, corações e letras.",
+      "marca": "Marca de exemplo",
+      "departamentos": [
+        "canetas"
+      ],
+      "subdepartamentos": [],
+      "rotuloOpcao": "Ponta",
+      "variacoes": [
+        {
+          "sku": "CN-002-1",
+          "opcao": "Fina",
+          "precoCentavos": 1490,
+          "pesoGramas": 15,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": true
+        },
+        {
+          "sku": "CN-002-2",
+          "opcao": "Grossa",
+          "precoCentavos": 1490,
+          "pesoGramas": 15,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": false
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "produto-caneta-rosa.webp",
+          "descricao": "Caneta para tecido rosa com risco de cor no tecido"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Cor",
+          "valor": "Rosa"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-10",
+      "codigo": "PN-001",
+      "endereco": "pincel-chato",
+      "nome": "Pincel chato, cerda sintética",
+      "descricao": "Pincel chato de cerdas macias, para preencher áreas maiores e fazer sombras.\n\nO número maior tem a ponta mais larga.",
+      "marca": "Marca de exemplo",
+      "departamentos": [
+        "pinceis"
+      ],
+      "subdepartamentos": [],
+      "rotuloOpcao": "Número",
+      "variacoes": [
+        {
+          "sku": "PN-001-1",
+          "opcao": "Nº 8",
+          "precoCentavos": 990,
+          "pesoGramas": 20,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": false
+        },
+        {
+          "sku": "PN-001-2",
+          "opcao": "Nº 12",
+          "precoCentavos": 1290,
+          "pesoGramas": 20,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": true
+        },
+        {
+          "sku": "PN-001-3",
+          "opcao": "Nº 16",
+          "precoCentavos": 1590,
+          "pesoGramas": 20,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": false
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "produto-pincel-chato.webp",
+          "descricao": "Pincel chato com cerdas macias e cabo azul"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Cerda",
+          "valor": "Sintética"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-11",
+      "codigo": "PN-010",
+      "endereco": "kit-pinceis",
+      "nome": "Kit 3 pincéis: chato, redondo e ponta fina",
+      "descricao": "Os três pincéis para começar: o chato preenche, o redondo contorna e o de ponta fina faz os detalhes.",
+      "marca": "Marca de exemplo",
+      "departamentos": [
+        "pinceis"
+      ],
+      "subdepartamentos": [],
+      "rotuloOpcao": "Cabo",
+      "variacoes": [
+        {
+          "sku": "PN-010-1",
+          "opcao": "Curto",
+          "precoCentavos": 5490,
+          "pesoGramas": 70,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": true
+        },
+        {
+          "sku": "PN-010-2",
+          "opcao": "Longo",
+          "precoCentavos": 5490,
+          "pesoGramas": 70,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": false
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "produto-kit-pinceis.webp",
+          "descricao": "Pincéis redondos de cerdas claras, em vários tamanhos"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Peças",
+          "valor": "3 pincéis"
+        }
+      ],
+      "saldao": false,
+      "novidade": false
+    },
+    {
+      "id": "exemplo-12",
+      "codigo": "TC-001",
+      "endereco": "papel-termocolante",
+      "nome": "Papel termocolante A4",
+      "descricao": "Papel termocolante para prender aplicações no tecido usando o ferro de passar.\n\nFolhas tamanho A4, fáceis de recortar.",
+      "marca": "Marca de exemplo",
+      "departamentos": [
+        "termocolantes"
+      ],
+      "subdepartamentos": [],
+      "rotuloOpcao": "Quantidade de folhas",
+      "variacoes": [
+        {
+          "sku": "TC-001-1",
+          "opcao": "5 folhas",
+          "precoCentavos": 1490,
+          "pesoGramas": 80,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": true
+        },
+        {
+          "sku": "TC-001-2",
+          "opcao": "10 folhas",
+          "precoCentavos": 2690,
+          "pesoGramas": 80,
+          "larguraMm": 210,
+          "alturaMm": 10,
+          "comprimentoMm": 210,
+          "principal": false
+        }
+      ],
+      "fotos": [
+        {
+          "arquivo": "produto-papel-termocolante.webp",
+          "descricao": "Papel termocolante com borboleta bordada sendo passado a ferro sobre tecido"
+        }
+      ],
+      "caracteristicas": [
+        {
+          "nome": "Folha",
+          "valor": "A4, 21 x 29,7 cm"
+        }
+      ],
+      "saldao": true,
+      "novidade": true
+    }
+  ],
+  "estoques": {
+    "ST-001-1": 8,
+    "ST-001-2": 12,
+    "ST-001-3": 0,
+    "ST-002-1": 10,
+    "ST-002-2": 6,
+    "ST-010-1": 5,
+    "ST-010-2": 4,
+    "ST-003-1": 7,
+    "ST-003-2": 9,
+    "ST-004-1": 6,
+    "ST-004-2": 6,
+    "ST-005-1": 0,
+    "ST-005-2": 5,
+    "ST-006-1": 3,
+    "ST-006-2": 2,
+    "CN-001-1": 9,
+    "CN-001-2": 7,
+    "CN-002-1": 15,
+    "CN-002-2": 11,
+    "PN-001-1": 14,
+    "PN-001-2": 10,
+    "PN-001-3": 0,
+    "PN-010-1": 6,
+    "PN-010-2": 6,
+    "TC-001-1": 9,
+    "TC-001-2": 4
+  }
+}
