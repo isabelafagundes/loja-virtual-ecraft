@@ -8,6 +8,7 @@ import (
 
 	"ecraft/backend/application/service"
 	"ecraft/backend/application/usecase"
+	"ecraft/backend/domain/pedido"
 )
 
 type EmailComponent struct {
@@ -48,7 +49,7 @@ func (component *EmailComponent) enviar(contexto context.Context, email service.
 	if erro != nil {
 		return erro
 	}
-	if mensagem, vale := dono.Escrever(email.Tipo, component.EnderecoDaLoja); vale {
+	if mensagem, vale := dono.Escrever(pedido.AvisoDeEmail{Tipo: email.Tipo, Referencia: email.Referencia}, component.EnderecoDaLoja); vale {
 		mensagem.Chave = fmt.Sprintf("pedido-%d-%s-%d", email.Pedido, email.Tipo, email.ID)
 		if erro := component.Email.Enviar(contexto, mensagem); erro != nil {
 			return erro

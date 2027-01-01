@@ -77,7 +77,7 @@ export function PassoRevisao({ resumo, atualizando, recalcular }: { resumo: Resu
         <ListaDeItens itens={itens} />
       </div>
       <div className="bloco bloco--total"><Contas {...resumo} entregaCentavos={entrega?.valorCentavos} atualizando={atualizando} /></div>
-      <p className="nota"><Icone nome="escudo" /><span>Você vai para a página segura do <strong>Mercado Pago</strong> para pagar com Pix, cartão, boleto ou saldo. Depois, volta para a eCraft.</span></p>
+      <p className="nota"><Icone nome="escudo" /><span>Você vai para a página segura do <strong>Mercado Pago</strong> para escolher a forma de pagamento e pagar. Depois, volta para a eCraft.</span></p>
       <button className="btn btn--grande btn--cheio" type="button" disabled={atualizando || enviando || !entrega} onClick={() => { void pagar() }}>
         {enviando ? 'Enviando o pedido…' : 'Ir para o pagamento'}
       </button>

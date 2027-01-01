@@ -10,7 +10,7 @@ import (
 )
 
 func TestConversoes(t *testing.T) {
-	if separarEstados("") != nil || len(separarEstados("SP,MG")) != 2 {
+	if separar("") != nil || len(separar("SP,MG")) != 2 {
 		t.Error("estados do frete grátis")
 	}
 	if dataOuNulo(time.Time{}).Valid || !dataOuNulo(time.Unix(1, 0)).Valid {

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { emReais } from '../../../domain/dinheiro'
 import type { LinhaDoEstoque, PedidoParaSeparar } from '../../../domain/painel'
 import { emData } from '../../../domain/pedido'
+import type { PedidoNaLista } from '../../../domain/pedido-do-painel'
 import { useModulo } from '../../configuration/module/app.module'
 import { rota } from '../../configuration/routes/rota'
 import { usePainel } from '../../util/use-painel'
@@ -14,13 +15,28 @@ export function InicioPage() {
     <>
       <title>Painel — eCraft</title>
       <h1 className="titulo-tela">O que fazer hoje</h1>
-      <Carregado recurso={recurso}>{({ paraSeparar, estoqueBaixo }) => (
+      <Carregado recurso={recurso}>{({ paraSeparar, estoqueBaixo, aDevolver, mensagens }) => (
         <>
+          {mensagens > 0 && <p><Link className="btn btn--sec" to={rota.painel.mensagens}>{mensagens === 1 ? '1 mensagem espera resposta' : `${mensagens} mensagens esperam resposta`}</Link></p>}
+          {aDevolver.length > 0 && <ADevolver pedidos={aDevolver} />}
           <ParaSeparar pedidos={paraSeparar} />
           <EstoqueBaixo linhas={estoqueBaixo} />
         </>
       )}</Carregado>
     </>
+  )
+}
+
+/** Entrou depois do prazo, com outro valor ou em dobro. */
+function ADevolver({ pedidos }: { pedidos: PedidoNaLista[] }) {
+  return (
+    <section className="aviso-painel" aria-labelledby="titulo-devolver">
+      <h2 className="titulo-parte" id="titulo-devolver">Dinheiro para devolver</h2>
+      <p>Estes pagamentos entraram depois do prazo, com outro valor ou em dobro.</p>
+      <ul className="devolver-painel">{pedidos.map(({ numero, nome, aDevolverCentavos, devolvendo }) => (
+        <li key={numero}><Link className="link" to={rota.painel.pedido(numero)}>Pedido {numero}</Link> <span>{nome}: <strong>{emReais(aDevolverCentavos)}</strong>{devolvendo && ' (em andamento)'}</span></li>
+      ))}</ul>
+    </section>
   )
 }
 
@@ -33,7 +49,7 @@ function ParaSeparar({ pedidos }: { pedidos: PedidoParaSeparar[] }) {
           <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">O que separar</th><th scope="col">Entrega</th><th scope="col" className="numero">Total</th></tr></thead>
           <tbody>{pedidos.map(({ numero, criadoEm, nome, itens, entrega, totalCentavos }) => (
             <tr key={numero}>
-              <th scope="row">{numero}<span className="menor">{emData(criadoEm)}</span></th>
+              <th scope="row"><Link className="link" to={rota.painel.pedido(numero)}>{numero}</Link><span className="menor">{emData(criadoEm)}</span></th>
               <td data-rotulo="Cliente">{nome}</td>
               <td data-rotulo="Separar"><ul>{itens.map((item) => <li key={item.sku}><strong>{item.quantidade} ×</strong> {item.nome}{item.opcao && `, ${item.opcao}`} <span className="menor">{item.sku}</span></li>)}</ul></td>
               <td data-rotulo="Entrega">{entrega}</td>

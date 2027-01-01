@@ -18,13 +18,14 @@ export function SituacaoDoPedido({ pedido }: { pedido: Pedido }) {
       <p className="situacao-n">Pedido {pedido.numero} · {emData(pedido.criadoEm)}</p>
       <h1>{titulo}</h1>
       <p>{texto}</p>
+      {pedido.devolvidoCentavos > 0 && pedido.situacao !== 'reembolsado' && <p>Já devolvemos <strong>{emReais(pedido.devolvidoCentavos)}</strong> pela mesma forma de pagamento.</p>}
       {complemento}
     </section>
   )
 }
 
 function descrever(pedido: Pedido): Aviso {
-  const { situacao, primeiroNome, entrega, diasParaPostar, aDevolverCentavos } = pedido
+  const { situacao, primeiroNome, entrega, diasParaPostar, aDevolverCentavos, devolvidoCentavos } = pedido
   switch (situacao) {
     case 'aguardando-pagamento': return descreverEspera(pedido)
     case 'pago': return { tom: 'ok', titulo: `Pagamento confirmado. Obrigada, ${primeiroNome}!`, texto: 'Já recebemos o seu pedido e vamos começar a separar.' }
@@ -35,6 +36,7 @@ function descrever(pedido: Pedido): Aviso {
       tom: 'erro', titulo: 'Este pedido foi cancelado',
       texto: aDevolverCentavos > 0
         ? <>Seu pagamento chegou depois do prazo e o produto já tinha acabado. Vamos devolver <strong>{emReais(aDevolverCentavos)}</strong>.</>
+        : devolvidoCentavos > 0 ? 'Seu pagamento chegou depois do prazo.'
         : 'O prazo para pagar acabou e nada foi cobrado. Se ainda quiser os produtos, é só comprar de novo.',
       complemento: <Atalhos><Link className="btn btn--grande" to={rota.produtos}>Ver produtos</Link></Atalhos>,
     }

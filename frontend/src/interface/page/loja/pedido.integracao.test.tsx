@@ -58,6 +58,7 @@ describe('pagamento e acompanhamento', () => {
   it.each([
     [{ situacao: 'cancelado', podePagar: false }, 'Este pedido foi cancelado', /nada foi cobrado/],
     [{ situacao: 'cancelado', podePagar: false, aDevolverCentavos: 3980 }, 'Este pedido foi cancelado', /Vamos devolver/],
+    [{ situacao: 'cancelado', podePagar: false, devolvidoCentavos: 3980 }, 'Este pedido foi cancelado', /Já devolvemos/],
     [{ situacao: 'reembolsado', podePagar: false }, 'Devolvemos o seu dinheiro', /próxima fatura/],
     [{ vencido: true, podePagar: false }, 'O prazo para pagar acabou', /estamos conferindo/],
     [{ pagamento: { forma: 'boleto', situacao: 'pendente' } }, 'Falta só pagar o boleto', /para garantir seus produtos/],

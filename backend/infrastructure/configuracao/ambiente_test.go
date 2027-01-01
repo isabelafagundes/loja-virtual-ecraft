@@ -14,8 +14,8 @@ func TestCarregar(t *testing.T) {
 		esperado  Configuracao
 		erros     []string
 	}{
-		{"padrão de desenvolvimento", nil, Configuracao{Desenvolvimento, 8080, true, "../frontend/dist", "http://127.0.0.1:8080", "../.emails", "../.fotos", "mysql"}, nil},
-		{"produção começa sem simuladores", map[string]string{"ECRAFT_AMBIENTE": "producao", "ECRAFT_PORTA": "80", "ECRAFT_SITE": "/site", "ECRAFT_ENDERECO": "https://lojaecraft.com/"}, Configuracao{Producao, 80, false, "/site", "https://lojaecraft.com", "../.emails", "../.fotos", "mysql"}, nil},
+		{"padrão de desenvolvimento", nil, Configuracao{Desenvolvimento, 8080, true, "../frontend/dist", "http://127.0.0.1:8080", "../.emails", "../.fotos", "../.notas", "mysql"}, nil},
+		{"produção começa sem simuladores", map[string]string{"ECRAFT_AMBIENTE": "producao", "ECRAFT_PORTA": "80", "ECRAFT_SITE": "/site", "ECRAFT_ENDERECO": "https://lojaecraft.com/"}, Configuracao{Producao, 80, false, "/site", "https://lojaecraft.com", "../.emails", "../.fotos", "../.notas", "mysql"}, nil},
 		{"produção sem endereço", map[string]string{"ECRAFT_AMBIENTE": "producao"}, Configuracao{}, []string{"ECRAFT_ENDERECO"}},
 		{"produção só com https", map[string]string{"ECRAFT_AMBIENTE": "producao", "ECRAFT_ENDERECO": "http://lojaecraft.com"}, Configuracao{}, []string{"ECRAFT_ENDERECO"}},
 		{"endereço com página", map[string]string{"ECRAFT_ENDERECO": "https://lojaecraft.com/loja"}, Configuracao{}, []string{"ECRAFT_ENDERECO"}},

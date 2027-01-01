@@ -114,6 +114,7 @@ func TestExcluirConta(t *testing.T) {
 	maria.pedir("PUT", "/api/conta/dados", map[string]string{"nome": "Maria Exemplo", "telefone": "11900000000"}, 204, nil)
 	maria.pedir("POST", "/api/conta/enderecos", enderecoDeTeste("10"), 204, nil)
 	maria.pedir("PUT", "/api/conta/favoritos/cisnes", nil, 204, nil)
+	pedir(t, c.rotas, "POST", "/api/mensagens", `{"nome":"Maria","email":"Maria@Exemplo.com","assunto":"duvida","texto":"Oi"}`, 204, nil)
 
 	// Um pedido ainda a caminho: a loja precisa do e-mail até entregar.
 	if _, erro := c.banco.Exec("UPDATE estoque SET saldo = 10 WHERE sku = ?", c.sku); erro != nil {
@@ -123,6 +124,9 @@ func TestExcluirConta(t *testing.T) {
 	c.pagar(aCaminho, pedido.Cartao, false)
 
 	maria.pedir("DELETE", "/api/conta", nil, 204, nil)
+	if restam, erro := c.opcoes.Mensagens.Mensagens.ContarSemResposta(t.Context()); erro != nil || restam != 0 {
+		t.Error("as mensagens dela também saem:", restam, erro)
+	}
 	if len(maria.cookies) != 0 || outraAba.sessao().Entrou {
 		t.Error("alguma sessão continuou")
 	}

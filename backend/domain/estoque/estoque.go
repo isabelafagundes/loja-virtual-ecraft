@@ -142,6 +142,15 @@ func (estoque *Estoque) Vender(pedido string, agora time.Time) error {
 	return nil
 }
 
+// Devolver põe de volta na prateleira as peças de uma venda desfeita.
+func (estoque *Estoque) Devolver(pedido string, quantidade int, responsavel string, agora time.Time) error {
+	if pedido == "" || responsavel == "" || quantidade < 1 {
+		return invalido("A devolução precisa do pedido, de quem fez e da quantidade.")
+	}
+	estoque.movimentar(estoque.dados.Saldo+quantidade, "Volta do pedido "+pedido, responsavel, agora)
+	return nil
+}
+
 // Ajustar troca o saldo contado na prateleira, que nunca fica menor que o reservado.
 func (estoque *Estoque) Ajustar(saldo int, motivo, responsavel string, agora time.Time) error {
 	motivo, responsavel = strings.TrimSpace(motivo), strings.TrimSpace(responsavel)

@@ -23,7 +23,7 @@ func TestEsquecer(t *testing.T) {
 		if dados := quem.Dados(); dados.Comprador != (Comprador{Nome: "Maria Exemplo", CPF: "12345678909"}) || dados.Destino.Rua == "" {
 			t.Errorf("a lei pede os dados da venda: %+v", dados)
 		}
-		if _, manda := quem.Escrever(EmailEntregue, ""); manda {
+		if _, manda := quem.Escrever(AvisoDeEmail{Tipo: EmailEntregue}, ""); manda {
 			t.Error("ainda manda e-mail")
 		}
 	}

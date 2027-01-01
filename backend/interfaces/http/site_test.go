@@ -1,6 +1,7 @@
 package http
 
 import (
+	"compress/gzip"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -43,6 +44,37 @@ func TestEntregarSite(t *testing.T) {
 				t.Errorf("Cache-Control: %q", obtido)
 			}
 		})
+	}
+}
+
+func TestCodigoCompactado(t *testing.T) {
+	codigo := strings.Repeat("codigo()", 1000)
+	rotas := novasRotas(opcoesDeTeste(fstest.MapFS{"index.html": siteDeTeste["index.html"], "assets/loja-1.js": {Data: []byte(codigo)}, "assets/foto.webp": {Data: []byte(codigo)}}))
+	abrir := func(caminho, aceita string) *httptest.ResponseRecorder {
+		requisicao := httptest.NewRequest("GET", caminho, nil)
+		requisicao.Header.Set("Accept-Encoding", aceita)
+		gravador := httptest.NewRecorder()
+		rotas.ServeHTTP(gravador, requisicao)
+		return gravador
+	}
+	for range 2 {
+		resposta := abrir("/assets/loja-1.js", "br, gzip")
+		cabecalho := resposta.Header()
+		if cabecalho.Get("Content-Encoding") != "gzip" || !strings.HasPrefix(cabecalho.Get("Content-Type"), "text/javascript") || cabecalho.Get("Vary") != "Accept-Encoding" || resposta.Body.Len() > 1000 {
+			t.Fatal(cabecalho, resposta.Body.Len())
+		}
+		leitor, erro := gzip.NewReader(resposta.Body)
+		if erro != nil {
+			t.Fatal(erro)
+		}
+		if lido, erro := io.ReadAll(leitor); erro != nil || string(lido) != codigo {
+			t.Fatal(len(lido), erro)
+		}
+	}
+	for _, resposta := range []*httptest.ResponseRecorder{abrir("/assets/loja-1.js", ""), abrir("/assets/foto.webp", "gzip")} {
+		if resposta.Header().Get("Content-Encoding") != "" || resposta.Body.String() != codigo {
+			t.Error(resposta.Header())
+		}
 	}
 }
 

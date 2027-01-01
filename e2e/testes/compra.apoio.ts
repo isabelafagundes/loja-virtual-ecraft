@@ -31,9 +31,9 @@ export async function preencherEntrega(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Confira o seu pedido')
 }
 
-/** Do produto à página de pagamento. */
-export async function fazerPedido(page: Page) {
-  await comecar(page)
+/** Do produto à página de pagamento. Cada arquivo de teste compra um produto: todos no mesmo acabariam com o estoque. */
+export async function fazerPedido(page: Page, produto?: string) {
+  await comecar(page, produto)
   await preencherDados(page)
   await preencherEntrega(page)
   await page.getByRole('button', { name: 'Ir para o pagamento' }).click()

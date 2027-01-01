@@ -1,4 +1,7 @@
+import type { BannerDoPainel, DadosDasRegras, DadosDeContato, DadosDoBanner, Regras, Servicos, TermoBuscado, Textos, Vitrines } from './conteudo-do-painel'
 import type { DonoDaFoto, Importacao } from './importacao'
+import type { AssuntoDaMensagem } from './mensagem'
+import type { NovoReembolso, PaginaDePedidos, PedidoDoPainel, PedidoNaLista } from './pedido-do-painel'
 import type { Departamento, Foto } from './vitrine'
 
 export interface ItemASeparar { sku: string; nome: string; opcao: string; quantidade: number }
@@ -23,7 +26,21 @@ export interface EstoqueDoPainel { linha: LinhaDoEstoque; historico: Movimentaca
 
 export const motivosDoAjuste = ['Contagem da prateleira', 'Chegou mercadoria', 'Quebra ou perda', 'Uso da família', 'Outro motivo'] as const
 
-export interface InicioDoPainel { paraSeparar: PedidoParaSeparar[]; estoqueBaixo: LinhaDoEstoque[] }
+export interface InicioDoPainel { paraSeparar: PedidoParaSeparar[]; estoqueBaixo: LinhaDoEstoque[]; aDevolver: PedidoNaLista[]; mensagens: number }
+
+export interface MensagemRecebida {
+  id: number
+  nome: string
+  email: string
+  telefone: string
+  assunto: AssuntoDaMensagem
+  /** Zero quando não informou. Ninguém conferiu se o pedido é dela. */
+  pedido: number
+  texto: string
+  criadaEm: string
+  respondidaEm?: string
+  responsavel: string
+}
 
 export interface Administrador { email: string; nome: string; criadoEm: string }
 
@@ -33,6 +50,19 @@ export interface PainelService {
   obterAdministradores(): Promise<Administrador[]>
   cadastrarAdministrador(email: string, nome: string): Promise<void>
   removerAdministrador(email: string): Promise<void>
+
+  /** antes: o número do último pedido da página anterior, ou zero. */
+  obterPedidos(texto: string, situacao: string, antes: number): Promise<PaginaDePedidos>
+  obterPedido(numero: string): Promise<PedidoDoPainel>
+  separarPedido(numero: number): Promise<PedidoDoPainel>
+  gerarEtiqueta(numero: number): Promise<PedidoDoPainel>
+  enviarPedido(numero: number, rastreio: string): Promise<PedidoDoPainel>
+  corrigirRastreio(numero: number, rastreio: string): Promise<PedidoDoPainel>
+  entregarPedido(numero: number): Promise<PedidoDoPainel>
+  anotarNota(numero: number, nota: string): Promise<PedidoDoPainel>
+  enviarNota(numero: number, pdf: File): Promise<PedidoDoPainel>
+  /** Pode voltar com a devolução em andamento, se o provedor não respondeu. */
+  reembolsar(numero: number, reembolso: NovoReembolso): Promise<PedidoDoPainel>
 
   obterProdutos(texto: string, situacao: string): Promise<ProdutoNaLista[]>
   obterProduto(id: string): Promise<ProdutoDoPainel>
@@ -59,6 +89,30 @@ export interface PainelService {
   obterDepartamentos(): Promise<DepartamentoDoPainel[]>
   salvarDepartamento(departamento: DepartamentoDoPainel): Promise<void>
   excluirDepartamento(id: string): Promise<void>
+
+  /** As sem resposta vêm primeiro. */
+  obterMensagens(): Promise<MensagemRecebida[]>
+  marcarMensagem(id: number, respondida: boolean): Promise<void>
+  excluirMensagem(id: number): Promise<void>
+
+  obterBanners(): Promise<BannerDoPainel[]>
+  /** Sem id, cria no fim do carrossel. */
+  salvarBanner(banner: DadosDoBanner): Promise<void>
+  excluirBanner(id: string): Promise<void>
+  /** Todos os ids, na ordem nova. */
+  ordenarBanners(ids: string[]): Promise<void>
+  obterVitrines(): Promise<Vitrines>
+  salvarVitrines(novidades: string[], maisVendidos: string[], comoComprar: boolean): Promise<void>
+  obterRegras(): Promise<Regras>
+  salvarRegras(regras: DadosDasRegras): Promise<void>
+  obterContato(): Promise<DadosDeContato>
+  salvarContato(contato: DadosDeContato): Promise<void>
+  obterTextos(): Promise<Textos>
+  salvarTexto(id: string, corpo: string): Promise<void>
+  obterTermos(): Promise<TermoBuscado[]>
+  ocultarTermo(texto: string, oculto: boolean): Promise<void>
+  /** Chama cada serviço de fora na hora: pode levar alguns segundos. */
+  conferirServicos(): Promise<Servicos>
 }
 
 export type Situacao = 'rascunho' | 'publicado' | 'arquivado'

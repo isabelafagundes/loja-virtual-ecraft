@@ -150,3 +150,11 @@ func NovoConfiguracaoUseCase(repo repo.ConfiguracaoRepo) *ConfiguracaoUseCase {
 func (usecase *ConfiguracaoUseCase) Obter(contexto context.Context) (*configuracao.Configuracao, error) {
 	return usecase.repo.Obter(contexto)
 }
+
+func (usecase *ConfiguracaoUseCase) Salvar(contexto context.Context, dados configuracao.Dados) error {
+	nova, erro := configuracao.CriarConfiguracao(dados)
+	if erro != nil {
+		return erro
+	}
+	return usecase.repo.Salvar(contexto, nova)
+}

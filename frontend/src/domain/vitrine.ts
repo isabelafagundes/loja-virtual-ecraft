@@ -1,3 +1,5 @@
+import type { FormaDePagar } from './pedido'
+import type { NovaMensagem } from './mensagem'
 import type { Contexto, Filtros, Listagem } from './listagem'
 
 export interface Subdepartamento { id: string; nome: string }
@@ -7,9 +9,13 @@ export interface Vantagens {
   freteGratisNoBrasil: boolean
   parcelamentoMinimoCentavos: number
   parcelasMaximas: number
+  /** As formas de pagamento ligadas hoje. */
+  formas: FormaDePagar[]
 }
+/** Vazio enquanto a família não preencher. */
+export interface Contato { whatsapp: string; whatsappFormatado: string; email: string; horario: string; razaoSocial: string; cnpj: string; endereco: string }
 /** O que aparece no topo de todas as telas. */
-export interface Moldura { departamentos: Departamento[]; vantagens: Vantagens }
+export interface Moldura { departamentos: Departamento[]; vantagens: Vantagens; contato: Contato }
 
 export interface Foto { arquivo: string; descricao: string }
 export interface Parcelamento { vezes: number; valorCentavos: number }
@@ -65,7 +71,12 @@ export interface Banner {
 }
 export interface Home { banners: Banner[]; novidades: ResumoProduto[]; maisVendidos: ResumoProduto[]; comoComprar: boolean }
 
+/** provisorio: um rascunho que a família ainda não revisou. */
+export interface ParteDaAjuda { id: string; titulo: string; corpo: string; provisorio: boolean }
+
 export interface VitrineService {
+  obterAjuda(): Promise<ParteDaAjuda[]>
+  enviarMensagem(mensagem: NovaMensagem): Promise<void>
   obterHome(): Promise<Home>
   obterMoldura(): Promise<Moldura>
   listar(contexto: Contexto, filtros: Filtros): Promise<Listagem>

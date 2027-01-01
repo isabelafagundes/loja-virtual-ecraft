@@ -119,21 +119,27 @@ type Opcao struct {
 	DiasMaximos          int             `json:"diasMaximos"`
 }
 
-// Montar põe a mais barata primeiro. O frete grátis vale só para ela, e as outras são cobradas inteiras.
+// Montar põe a mais barata primeiro. O frete grátis vale só para uma: a escolhida pela família ou, se ela
+// não atender este CEP, a mais barata. As outras são cobradas inteiras.
 func Montar(servicos []Servico, produtos domain.Dinheiro, estado string, regras *configuracao.Configuracao) []Opcao {
 	ordenados := slices.Clone(servicos)
 	slices.SortStableFunc(ordenados, func(a, b Servico) int {
 		return cmp.Or(cmp.Compare(a.Valor, b.Valor), cmp.Compare(a.DiasMaximos, b.DiasMaximos))
 	})
+	gratis := -1
+	if len(ordenados) > 0 && regras.TemFreteGratis(produtos, estado) {
+		gratis = max(0, slices.IndexFunc(ordenados, func(servico Servico) bool { return servico.ID == regras.Dados().FreteGratisServico }))
+	}
 	postagem := regras.Dados().DiasParaPostar
 	opcoes := []Opcao{}
 	for posicao, servico := range ordenados {
 		valor := servico.Valor
-		if posicao == 0 && regras.TemFreteGratis(produtos, estado) {
+		if posicao == gratis {
 			valor = 0
 		}
 		opcoes = append(opcoes, Opcao{ID: servico.ID, Nome: servico.Nome, Valor: valor,
 			DiasMinimos: servico.DiasMinimos + postagem, DiasMaximos: servico.DiasMaximos + postagem})
 	}
+	slices.SortStableFunc(opcoes, func(a, b Opcao) int { return cmp.Compare(a.Valor, b.Valor) })
 	return opcoes
 }

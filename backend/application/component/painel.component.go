@@ -12,6 +12,7 @@ import (
 	"ecraft/backend/domain"
 	"ecraft/backend/domain/administrador"
 	"ecraft/backend/domain/estoque"
+	"ecraft/backend/domain/pedido"
 	"ecraft/backend/domain/produto"
 )
 
@@ -23,7 +24,16 @@ type PainelComponent struct {
 	Vitrine         *VitrineComponent
 	Cadastro        *usecase.CadastroProdutoUseCase
 	Fotos           service.ArmazenamentoFotoService
-	Agora           func() time.Time
+	Pagamento       *PagamentoComponent
+	Etiquetas       service.EtiquetaService
+	Notas           service.ArmazenamentoNotaService
+	Frete           service.FreteService
+	Cep             service.CepService
+	FilaDeEmail     service.FilaDeEmailService
+	Mensagens       *usecase.MensagemUseCase
+	// Simulados são os serviços que ainda não são de verdade, pelo ID.
+	Simulados []string
+	Agora     func() time.Time
 }
 
 // QuemAdministra recusa a visitante com PrecisaEntrar e a cliente com SemAcesso.
@@ -47,6 +57,10 @@ type InicioDoPainel struct {
 	domain.ObjetoDeValor `json:"-"`
 	ParaSeparar          []PedidoParaSeparar `json:"paraSeparar"`
 	EstoqueBaixo         []LinhaDoEstoque    `json:"estoqueBaixo"`
+	// ADevolver é o dinheiro que entrou sem um pedido para entregar.
+	ADevolver []pedido.LinhaNoPainel `json:"aDevolver"`
+	// Mensagens é quantas esperam resposta.
+	Mensagens int `json:"mensagens"`
 }
 
 // PedidoParaSeparar já foi pago e está esperando alguém montar o pacote.
@@ -82,7 +96,7 @@ type LinhaDoEstoque struct {
 }
 
 func (component *PainelComponent) ObterInicio(contexto context.Context) (InicioDoPainel, error) {
-	inicio := InicioDoPainel{ParaSeparar: []PedidoParaSeparar{}, EstoqueBaixo: []LinhaDoEstoque{}}
+	inicio := InicioDoPainel{ParaSeparar: []PedidoParaSeparar{}, EstoqueBaixo: []LinhaDoEstoque{}, ADevolver: []pedido.LinhaNoPainel{}}
 	pagos, erro := component.Pedidos.ObterParaSeparar(contexto)
 	if erro != nil {
 		return inicio, erro
@@ -94,6 +108,16 @@ func (component *PainelComponent) ObterInicio(contexto context.Context) (InicioD
 			linha.Itens = append(linha.Itens, ItemASeparar{SKU: item.SKU, Nome: item.Nome, Opcao: item.Opcao, Quantidade: item.Quantidade})
 		}
 		inicio.ParaSeparar = append(inicio.ParaSeparar, linha)
+	}
+	sobras, erro := component.Pedidos.Buscar(contexto, pedido.CriarFiltro("a-devolver", "", 0, pedidosPorPagina))
+	if erro != nil {
+		return inicio, erro
+	}
+	for _, sobra := range sobras {
+		inicio.ADevolver = append(inicio.ADevolver, sobra.ResumirNaLista())
+	}
+	if inicio.Mensagens, erro = component.Mensagens.ContarSemResposta(contexto); erro != nil {
+		return inicio, erro
 	}
 	produtos, erro := component.Vitrine.Produtos.ObterNaLoja(contexto)
 	if erro != nil {

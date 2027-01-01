@@ -84,15 +84,25 @@ func executar() error {
 	provedor := service.NovoPagamentoMockService(time.Now)
 	pagamento := &component.PagamentoComponent{
 		Configuracao: compra.Configuracao, Pedidos: compra.Pedidos, Fechamento: compra.Fechamento,
-		Provedor: provedor, Avisos: repo.NovoAvisoMySQLService(conexao), Agora: time.Now,
+		Provedor: provedor, Avisos: repo.NovoAvisoMySQLService(conexao), Notificacoes: repo.NovaNotificacaoMySQLService(conexao), Agora: time.Now,
 	}
 	correio := &service.EmailMockService{Pasta: ajustes.PastaDeEmails}
+	fila := repo.NovaFilaDeEmailMySQLService(conexao)
+	simulados := []string{"pagamento", "frete", "email"}
+	if ajustes.Ambiente == configuracao.Teste {
+		simulados = append(simulados, "cep")
+	}
 	google := &service.GoogleMockService{}
 	conta := montarConta(conexao, vitrine)
+	compra.Limite, compra.PedidosPorVisitante = conta.Limite, component.PedidosPorHora
 	conta.Email, conta.Google, conta.EnderecoDaLoja, conta.Simulado = correio, google, ajustes.EnderecoDaLoja, ajustes.ServicosSimulados
 	if ajustes.Ambiente == configuracao.Teste {
 		// Todos os testes chegam do mesmo endereço.
-		conta.TentativasPorVisitante = 10_000
+		conta.TentativasPorVisitante, compra.PedidosPorVisitante = 10_000, 10_000
+	}
+	mensagens := &component.MensagemComponent{
+		Mensagens: usecase.NovoMensagemUseCase(repo.NovoMensagemMySQLRepo(conexao)), Contato: vitrine.Contato, Email: correio, Limite: conta.Limite,
+		EnderecoDaLoja: ajustes.EnderecoDaLoja, EnviosPorVisitante: component.EnviosPorHora, Agora: time.Now,
 	}
 	servidor := interfaces.NovoServidor(ajustes.Endereco(), interfaces.Opcoes{
 		SomenteHTTPS:   ajustes.Ambiente == configuracao.Producao,
@@ -104,20 +114,25 @@ func executar() error {
 		Compra:         compra,
 		Pagamento:      pagamento,
 		Conta:          conta,
+		Mensagens:      mensagens,
 		Painel: &component.PainelComponent{
 			Conta: conta, Administradores: conta.Administradores, Pedidos: compra.Pedidos, Vitrine: vitrine, Fotos: fotos, Agora: time.Now,
-			Cadastro: usecase.NovoCadastroProdutoUseCase(repo.NovoProdutoMySQLRepo(conexao), repo.NovoCadastroProdutoMySQLService(conexao), fotos),
+			Cadastro:  usecase.NovoCadastroProdutoUseCase(repo.NovoProdutoMySQLRepo(conexao), repo.NovoCadastroProdutoMySQLService(conexao), fotos),
+			Pagamento: pagamento, Etiquetas: &service.EtiquetaMockService{}, Notas: &service.NotaLocalService{Pasta: ajustes.PastaDeNotas},
+			Frete: carrinho.Frete, Cep: cep, FilaDeEmail: fila, Simulados: simulados, Mensagens: mensagens.Mensagens,
 		},
 		Simulacao: &component.SimulacaoComponent{Pagamento: pagamento, Simulador: provedor, Google: google},
 	})
 	emails := &component.EmailComponent{
-		Fila: repo.NovaFilaDeEmailMySQLService(conexao), Pedidos: compra.Pedidos, Email: correio,
+		Fila: fila, Pedidos: compra.Pedidos, Email: correio,
 		EnderecoDaLoja: ajustes.EnderecoDaLoja, Agora: time.Now,
 	}
 	var rotinas sync.WaitGroup
 	rotinas.Go(func() { repetir(contexto, time.Minute, "conferir pagamentos", pagamento.Conferir) })
 	rotinas.Go(func() { repetir(contexto, 5*time.Second, "enviar e-mails", emails.Enviar) })
+	rotinas.Go(func() { repetir(contexto, time.Minute, "avisar das mensagens", mensagens.Avisar) })
 	rotinas.Go(func() { repetir(contexto, time.Hour, "limpar links e sessões", conta.Limpar) })
+	rotinas.Go(func() { repetir(contexto, time.Hour, "apagar avisos antigos", pagamento.Limpar) })
 	// O banco só pode fechar depois que as rotinas pararem.
 	defer func() { parar(); rotinas.Wait() }()
 	falha := make(chan error, 1)
@@ -233,6 +248,8 @@ func montarVitrine(conexao *sql.DB) *component.VitrineComponent {
 		Banners:       usecase.NovoBannerUseCase(repo.NovoBannerMySQLRepo(conexao)),
 		Home:          usecase.NovoHomeUseCase(repo.NovoHomeMySQLRepo(conexao)),
 		Vendas:        usecase.NovoVendaUseCase(repo.NovoPedidoMySQLRepo(conexao)),
+		Contato:       usecase.NovoContatoUseCase(repo.NovoContatoMySQLRepo(conexao)),
+		Textos:        usecase.NovoTextoUseCase(repo.NovoTextoMySQLRepo(conexao)),
 		Agora:         time.Now,
 	}
 }

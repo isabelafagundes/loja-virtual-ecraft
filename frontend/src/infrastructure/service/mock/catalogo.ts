@@ -1,6 +1,8 @@
-import type { Banner, Departamento, DetalheProduto, ResumoProduto, Vantagens } from '../../../domain/vitrine'
+import type { Banner, Contato, Departamento, DetalheProduto, ResumoProduto, Vantagens } from '../../../domain/vitrine'
 
-export const vantagens: Vantagens = { freteGratisMinimoCentavos: 10000, freteGratisNoBrasil: true, parcelamentoMinimoCentavos: 10000, parcelasMaximas: 3 }
+export const vantagens: Vantagens = { freteGratisMinimoCentavos: 10000, freteGratisNoBrasil: true, parcelamentoMinimoCentavos: 10000, parcelasMaximas: 3, formas: ['pix', 'cartao', 'boleto', 'saldo'] }
+
+export const contato: Contato = { whatsapp: '', whatsappFormatado: '', email: '', horario: '', razaoSocial: '', cnpj: '', endereco: '' }
 
 export const departamentos: Departamento[] = [
   { id: 'stencils', nome: 'Stencils', frase: 'Feitos por nós.', foto: 'depto-stencils.webp', subdepartamentos: [{ id: 'baby', nome: 'Baby' }, { id: 'centro', nome: 'Centro' }] },

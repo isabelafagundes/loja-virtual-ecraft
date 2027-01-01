@@ -26,12 +26,16 @@ type ResumoPedido struct {
 	Produtos             domain.Dinheiro `json:"produtosCentavos"`
 	Total                domain.Dinheiro `json:"totalCentavos"`
 	// Pagamento é a última tentativa, ou a que deu certo. Não vem se ela ainda não tentou.
-	Pagamento      *ResumoPagamento          `json:"pagamento"`
-	Parcelas       configuracao.Parcelamento `json:"parcelamento"`
-	PodePagar      bool                      `json:"podePagar"`
-	Vencido        bool                      `json:"vencido"`
-	ADevolver      domain.Dinheiro           `json:"aDevolverCentavos"`
-	DiasParaPostar int                       `json:"diasParaPostar"`
+	Pagamento *ResumoPagamento          `json:"pagamento"`
+	Parcelas  configuracao.Parcelamento `json:"parcelamento"`
+	PodePagar bool                      `json:"podePagar"`
+	Vencido   bool                      `json:"vencido"`
+	ADevolver domain.Dinheiro           `json:"aDevolverCentavos"`
+	// Devolvido é tudo o que já voltou para ela.
+	Devolvido      domain.Dinheiro `json:"devolvidoCentavos"`
+	DiasParaPostar int             `json:"diasParaPostar"`
+	// Formas de pagamento que valem agora.
+	Formas []Forma `json:"formas"`
 	// Simulado liga os botões da demonstração.
 	Simulado bool `json:"simulado"`
 }
@@ -101,7 +105,11 @@ func (pedido *Pedido) Resumir(agora time.Time) ResumoPedido {
 		Numero: dados.Numero, Codigo: dados.Codigo, Situacao: dados.Situacao, CriadoEm: dados.CriadoEm, VenceEm: dados.VenceEm,
 		PrimeiroNome: pedido.primeiroNome(), Email: dados.Comprador.Email, Destino: dados.Destino, Itens: []ResumoItem{}, Produtos: pedido.Produtos(), Total: pedido.Total(),
 		Parcelas: configuracao.Dividir(pedido.Total(), dados.ParcelasMaximas), PodePagar: pedido.PodePagar(agora), Vencido: pedido.Vencido(agora), ADevolver: pedido.ADevolver(), Pagamento: pedido.resumirPagamento(),
-		Entrega: ResumoEntrega{ID: dados.Entrega.Servico, Nome: dados.Entrega.Nome, Valor: dados.Entrega.Valor, DiasMinimos: dados.Entrega.DiasMinimos, DiasMaximos: dados.Entrega.DiasMaximos, Rastreio: dados.Entrega.Rastreio},
+		Entrega:        ResumoEntrega{ID: dados.Entrega.Servico, Nome: dados.Entrega.Nome, Valor: dados.Entrega.Valor, DiasMinimos: dados.Entrega.DiasMinimos, DiasMaximos: dados.Entrega.DiasMaximos, Rastreio: dados.Entrega.Rastreio},
+		DiasParaPostar: dados.DiasParaPostar,
+	}
+	for _, pagamento := range dados.Pagamentos {
+		resumo.Devolvido += pagamento.Devolvido
 	}
 	for _, item := range dados.Itens {
 		resumo.Itens = append(resumo.Itens, ResumoItem{SKU: item.SKU, Nome: item.Nome, RotuloOpcao: item.RotuloOpcao, Opcao: item.Opcao, Foto: item.Foto, Quantidade: item.Quantidade, Total: item.Total()})

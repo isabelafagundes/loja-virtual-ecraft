@@ -1,6 +1,7 @@
 package configuracao
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -48,6 +49,13 @@ func TestCriarConfiguracao(t *testing.T) {
 		"postagem negativa":  func(d *Dados) { d.DiasParaPostar = -1 },
 		"estado inexistente": func(d *Dados) { d.FreteGratisEstados = []string{"XX"} },
 		"alerta negativo":    func(d *Dados) { d.EstoqueBaixo = -1 },
+		"mínimo alto demais": func(d *Dados) { d.ParcelamentoMinimo = 10_000_01 },
+		"pix longo":          func(d *Dados) { d.ReservaPix = 25 * time.Hour },
+		"boleto longo":       func(d *Dados) { d.ReservaBoleto = 16 * 24 * time.Hour },
+		"postagem longa":     func(d *Dados) { d.DiasParaPostar = 31 },
+		"alerta alto demais": func(d *Dados) { d.EstoqueBaixo = 1001 },
+		"sem pagamento":      func(d *Dados) { d.Formas = nil },
+		"forma inventada":    func(d *Dados) { d.Formas = []string{"cheque"} },
 	} {
 		dados := Padrao().Dados()
 		mudar(&dados)
@@ -67,5 +75,17 @@ func TestParcelar(t *testing.T) {
 		if obtido := Padrao().Parcelar(valor); obtido != esperado {
 			t.Errorf("%d: %+v", valor, obtido)
 		}
+	}
+}
+
+func TestEstadosEFormasFicamEmOrdemESemRepetir(t *testing.T) {
+	dados := Padrao().Dados()
+	dados.FreteGratisEstados, dados.Formas = []string{"SP", "MG", "SP"}, []string{"boleto", "pix", "boleto"}
+	criada, erro := CriarConfiguracao(dados)
+	if erro != nil {
+		t.Fatal(erro)
+	}
+	if obtido := fmt.Sprint(criada.Dados().FreteGratisEstados, criada.Dados().Formas); obtido != "[MG SP] [pix boleto]" {
+		t.Error(obtido)
 	}
 }

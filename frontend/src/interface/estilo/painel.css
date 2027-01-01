@@ -43,8 +43,6 @@ main.area-painel { border: 0; border-radius: 0; box-shadow: none; padding-block:
 .acoes-painel--fim { padding-block: var(--e3); }
 .busca-painel { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e3) var(--e4); margin-block: var(--e4); }
 .busca-painel .campo:first-child { flex: 1 1 16rem; }
-.area-painel .campo :is(select, textarea) { width: 100%; min-height: 3rem; padding: 0.6rem 1rem; font: 400 1.0625rem/1.5 var(--fonte-texto); color: var(--tinta); background: var(--branco); border: 1.5px solid oklch(0.62 0.04 262); border-radius: var(--raio-btn); }
-.area-painel textarea { resize: vertical; }
 .cadastro { display: grid; gap: var(--e5); margin-top: var(--e4); }
 .cadastro fieldset { min-width: 0; margin: 0; }
 .cadastro legend { float: left; width: 100%; padding: 0; margin-bottom: var(--e3); font: 600 1.35rem var(--fonte-titulo); }
@@ -74,3 +72,31 @@ main.area-painel { border: 0; border-radius: 0; box-shadow: none; padding-block:
 .numeros-painel { display: flex; flex-wrap: wrap; gap: var(--e3) var(--e6); margin: var(--e4) 0; }
 .numeros-painel dt { color: var(--tinta-2); }
 .numeros-painel dd { margin: 0; font: 600 1.8rem var(--fonte-titulo); }
+
+/* pedidos */
+.dados-painel { display: grid; gap: var(--e3) var(--e6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin: var(--e3) 0 0; }
+.dados-painel dt { color: var(--tinta-2); }
+.dados-painel dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.aviso-painel { margin-block: var(--e3); padding: var(--e3) var(--e4); background: var(--branco); border: 1px solid var(--erro); border-radius: var(--raio); }
+.devolver-painel { margin: 0; padding: 0; list-style: none; }
+.devolver-painel li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); }
+.escolha-painel { min-width: 0; margin: 0; padding: 0; border: 0; }
+.escolha-painel legend { padding: 0; font-weight: 600; }
+.tabela-caixa + p { margin-top: var(--e3); }
+.cartao-form > .btn { margin-top: var(--e3); }
+
+/* ajustes */
+.ajustes-painel { display: grid; gap: var(--e3); margin: var(--e4) 0; padding: 0; list-style: none; }
+.ajustes-painel li { padding: var(--e3) var(--e4); background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); }
+.ajustes-painel li > :is(strong, .link) { display: flex; align-items: center; font-size: 1.1rem; font-weight: 600; }
+.escolhidos-painel { margin: var(--e3) 0; padding: 0; list-style: none; }
+.escolhidos-painel li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e4); border-top: 1px solid var(--linha); }
+.previa-banner { display: block; width: min(100%, 18rem); height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--linha); border-radius: var(--raio); }
+.area-painel input[type="range"] { width: 100%; height: var(--alvo); accent-color: var(--azul); }
+.estados-painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 0 var(--e3); padding-left: var(--e5); }
+.texto-e-previa { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--e4); align-items: start; }
+.cadastro .cartao-form + .cartao-form { margin-top: 0; }
+.texto-da-loja { overflow-wrap: anywhere; }
+details.cartao-form > summary { min-height: var(--alvo); font-weight: 600; cursor: pointer; }
+
+.texto-recebido { margin-block: var(--e3); white-space: pre-line; overflow-wrap: anywhere; }

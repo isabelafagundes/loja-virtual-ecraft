@@ -345,7 +345,8 @@ func Configuracao(t *testing.T, novo func(*testing.T) repo.ConfiguracaoRepo) {
 		t.Errorf("sem nada salvo deveria valer o padrão: %+v", inicial.Dados())
 	}
 	dados := inicial.Dados()
-	dados.FreteGratisMinimo, dados.FreteGratisEstados, dados.ReservaPix = 15000, []string{"SP", "MG"}, 45*time.Minute
+	dados.FreteGratisMinimo, dados.FreteGratisEstados, dados.ReservaPix = 15000, []string{"MG", "SP"}, 45*time.Minute
+	dados.FreteGratisServico, dados.Formas = "sedex", []string{"pix", "boleto"}
 	nova, erro := configuracao.CriarConfiguracao(dados)
 	exigir(t, erro)
 	exigir(t, repositorio.Salvar(contexto, nova))

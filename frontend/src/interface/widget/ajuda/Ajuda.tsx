@@ -31,6 +31,7 @@ export function Ajuda() {
         <ul>
           <li><Link to={rota.ajuda('comprar')} onClick={fechar}>Como comprar, passo a passo <Icone nome="seta" /></Link></li>
           <li><Link to={rota.ajuda('pix')} onClick={fechar}>Como pagar com Pix <Icone nome="seta" /></Link></li>
+          <li><Link to={rota.ajuda('acompanhar')} onClick={fechar}>Como acompanhar meu pedido <Icone nome="seta" /></Link></li>
           <li><Link to={rota.ajuda('duvidas')} onClick={fechar}>Dúvidas frequentes <Icone nome="seta" /></Link></li>
           <li><Link className="zap" to={rota.ajuda('contato')} onClick={fechar}><Icone nome="telefone" /> Falar com a gente</Link></li>
         </ul>

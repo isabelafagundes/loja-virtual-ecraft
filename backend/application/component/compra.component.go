@@ -10,6 +10,7 @@ import (
 	"ecraft/backend/application/usecase"
 	"ecraft/backend/domain"
 	"ecraft/backend/domain/carrinho"
+	"ecraft/backend/domain/cliente"
 	"ecraft/backend/domain/frete"
 	"ecraft/backend/domain/pedido"
 )
@@ -20,10 +21,16 @@ type CompraComponent struct {
 	Pedidos      *usecase.PedidoUseCase
 	Fechamento   service.FechamentoPedidoService
 	Cep          service.CepService
-	Agora        func() time.Time
+	Limite       service.LimiteService
+	// PedidosPorVisitante vale para cada endereço de internet, a cada hora. Por dia, o triplo.
+	PedidosPorVisitante int
+	Agora               func() time.Time
 	// Simulado mostra os botões da demonstração na página do pedido.
 	Simulado bool
 }
+
+// PedidosPorHora sobra para uma casa e impede que alguém prenda o estoque com pedidos que não vai pagar.
+const PedidosPorHora = 10
 
 // NovaCompra é o que o navegador manda no fim dos 3 passos.
 type NovaCompra struct {
@@ -64,7 +71,7 @@ func (component *CompraComponent) ObterPedido(contexto context.Context, codigo s
 }
 
 // Comprar cria o pedido e reserva as peças. O mesmo envio, repetido, devolve o mesmo pedido.
-func (component *CompraComponent) Comprar(contexto context.Context, compra NovaCompra) (pedido.ResumoPedido, error) {
+func (component *CompraComponent) Comprar(contexto context.Context, visitante string, compra NovaCompra) (pedido.ResumoPedido, error) {
 	existente, erro := component.Pedidos.ObterPorChave(contexto, compra.Chave)
 	if erro == nil {
 		return component.resumir(contexto, existente)
@@ -90,6 +97,10 @@ func (component *CompraComponent) Comprar(contexto context.Context, compra NovaC
 	if erro != nil {
 		return pedido.ResumoPedido{}, erro
 	}
+	// Só conta o pedido que ia mesmo reservar peças: errar um campo ou repetir o envio não gasta o limite.
+	if !component.Limite.Permitir("pedido "+visitante, component.PedidosPorVisitante, time.Hour) || !component.Limite.Permitir("pedidos do dia "+visitante, 3*component.PedidosPorVisitante, 24*time.Hour) {
+		return pedido.ResumoPedido{}, cliente.NovoMuitasTentativas("Foram muitos pedidos seguidos. Espere um pouco para fazer outro ou fale com a gente.")
+	}
 	gravado, erro := component.Fechamento.Fechar(contexto, novo)
 	if erro != nil {
 		return pedido.ResumoPedido{}, erro
@@ -102,7 +113,7 @@ func (component *CompraComponent) montar(contexto context.Context, compra NovaCo
 	if erro != nil {
 		return nil, erro
 	}
-	dados := pedido.Dados{Codigo: rand.Text(), Chave: compra.Chave, Comprador: compra.Comprador, Destino: compra.Destino, ParcelasMaximas: conta.Parcelamento.Vezes}
+	dados := pedido.Dados{Codigo: rand.Text(), Chave: compra.Chave, Comprador: compra.Comprador, Destino: compra.Destino, ParcelasMaximas: conta.Parcelamento.Vezes, DiasParaPostar: regras.Dados().DiasParaPostar}
 	for _, item := range conta.Itens {
 		if item.Situacao != carrinho.Normal {
 			return nil, compraMudou()
@@ -128,6 +139,6 @@ func (component *CompraComponent) resumir(contexto context.Context, achado *pedi
 		return pedido.ResumoPedido{}, erro
 	}
 	resumo := achado.Resumir(component.Agora())
-	resumo.Simulado, resumo.DiasParaPostar = component.Simulado, regras.Dados().DiasParaPostar
+	resumo.Simulado, resumo.Formas = component.Simulado, formasDe(regras)
 	return resumo, nil
 }

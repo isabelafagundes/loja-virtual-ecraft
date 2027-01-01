@@ -45,10 +45,10 @@ Teste que falha não é apagado nem ignorado para avançar. Se algo depender da 
 | 20 | [Painel: produtos e fotos](20-painel-produtos.md) | **Concluída** |
 | 21 | [Painel: estoque](21-painel-estoque.md) | **Concluída** |
 | 22 | [Painel: importação CSV](22-importacao-csv.md) | **Concluída** |
-| 23 | [Painel: pedidos e reembolso](23-painel-pedidos.md) | Pendente |
-| 24 | [Painel: banners e configurações](24-painel-conteudo.md) | Pendente |
-| 25 | [Ajuda, políticas e contato](25-paginas-ajuda.md) | Pendente |
-| 26 | [Revisão final](26-revisao-final.md) | Pendente |
+| 23 | [Painel: pedidos e reembolso](23-painel-pedidos.md) | **Concluída** |
+| 24 | [Painel: banners e configurações](24-painel-conteudo.md) | **Concluída** |
+| 25 | [Ajuda, políticas e contato](25-paginas-ajuda.md) | **Concluída** |
+| 26 | [Revisão final](26-revisao-final.md) | **Concluída** |
 | 27 | [Mercado Pago (adiada)](27-mercado-pago.md) | Adiada |
 | 28 | [Melhor Envio, e-mail e Google (adiada)](28-servicos-reais.md) | Adiada |
 | 29 | [Hospedagem (adiada)](29-hospedagem.md) | Adiada |

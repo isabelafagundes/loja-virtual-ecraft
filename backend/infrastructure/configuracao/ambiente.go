@@ -31,6 +31,8 @@ type Configuracao struct {
 	PastaDeEmails string
 	// PastaDeFotos recebe as fotos enviadas no painel. Precisa entrar na cópia de segurança.
 	PastaDeFotos string
+	// PastaDeNotas recebe os PDFs das notas fiscais, que têm CPF. Também entra na cópia de segurança.
+	PastaDeNotas string
 	// Banco tem a senha: nunca pode ir para o registro.
 	Banco string
 }
@@ -43,6 +45,7 @@ func Carregar(ler func(string) string) (Configuracao, error) {
 		PastaDoSite:   valorOu(ler("ECRAFT_SITE"), "../frontend/dist"),
 		PastaDeEmails: valorOu(ler("ECRAFT_PASTA_EMAILS"), "../.emails"),
 		PastaDeFotos:  valorOu(ler("ECRAFT_PASTA_FOTOS"), "../.fotos"),
+		PastaDeNotas:  valorOu(ler("ECRAFT_PASTA_NOTAS"), "../.notas"),
 		Banco:         strings.TrimSpace(ler("ECRAFT_BANCO")),
 	}
 	if configuracao.Banco == "" {

@@ -51,5 +51,7 @@ func registrarPainel(rotas *http.ServeMux, componente *component.PainelComponent
 	registrarCatalogoDoPainel(painel)
 	registrarEstoqueDoPainel(painel)
 	registrarImportacaoDoPainel(painel)
+	registrarPedidosDoPainel(painel)
+	registrarConteudoDoPainel(painel)
 	return painel.padroes
 }

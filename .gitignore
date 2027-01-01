@@ -8,5 +8,6 @@ tmp/
 .banco/
 .emails/
 .fotos/
+.notas/
 *.tsbuildinfo
 .claude/settings.local.json

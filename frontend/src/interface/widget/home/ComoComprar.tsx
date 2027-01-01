@@ -1,8 +1,11 @@
 import { Link } from 'react-router'
 import foto from '../../../assets/webp/como-comprar.webp'
+import { descreverFormas } from '../../../domain/pedido'
 import { rota } from '../../configuration/routes/rota'
+import { useMoldura } from '../../util/use-moldura'
 
 export function ComoComprar() {
+  const formas = useMoldura()?.vantagens.formas
   return (
     <section className="como" aria-labelledby="como-titulo">
       <div className="wrap">
@@ -18,7 +21,7 @@ export function ComoComprar() {
           <ol className="passos">
             <li><strong>Escolha</strong><span>Procure o produto e a opção, como cor ou tamanho.</span></li>
             <li><strong>Confira o frete</strong><span>Digite o CEP e veja o valor e o prazo antes de pagar.</span></li>
-            <li><strong>Pague</strong><span>Pix, cartão ou boleto, em ambiente seguro do Mercado Pago.</span></li>
+            <li><strong>Pague</strong><span>{formas ? `${descreverFormas(formas.filter((forma) => forma !== 'saldo' || formas.length === 1))}, em` : 'Em'} ambiente seguro do Mercado Pago.</span></li>
           </ol>
         </div>
       </div>

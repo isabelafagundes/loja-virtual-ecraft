@@ -39,6 +39,14 @@ func (usecase *PedidoUseCase) ObterParaSeparar(contexto context.Context) ([]*ped
 	return usecase.repo.ObterParaSeparar(contexto)
 }
 
+func (usecase *PedidoUseCase) ObterDevolvendo(contexto context.Context) ([]*pedido.Pedido, error) {
+	return usecase.repo.ObterDevolvendo(contexto)
+}
+
+func (usecase *PedidoUseCase) Buscar(contexto context.Context, filtro pedido.Filtro) ([]*pedido.Pedido, error) {
+	return usecase.repo.Buscar(contexto, filtro)
+}
+
 type VendaUseCase struct{ repo repo.VendaRepo }
 
 func NovoVendaUseCase(repo repo.VendaRepo) *VendaUseCase { return &VendaUseCase{repo} }

@@ -119,6 +119,10 @@ func TestCarrinhoNaAPI(t *testing.T) {
 
 type freteQuebrado struct{ erro error }
 
+func (quebrado freteQuebrado) Servicos(context.Context) ([]frete.Servico, error) {
+	return nil, quebrado.erro
+}
+
 func (quebrado freteQuebrado) Cotar(context.Context, frete.CEP, frete.Pacote) ([]frete.Servico, error) {
 	return nil, quebrado.erro
 }

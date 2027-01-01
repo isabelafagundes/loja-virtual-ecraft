@@ -75,7 +75,7 @@ func (service *FotoLocalService) Guardar(contexto context.Context, conteudo []by
 		pasta    string
 		conteudo []byte
 	}{{pastaPequenas, pequena}, {pastaDasPrevias, grande}, {"", grande}} {
-		if erro := gravarInteiro(filepath.Join(service.Pasta, copia.pasta), nome, copia.conteudo); erro != nil {
+		if erro := gravarInteiro(filepath.Join(service.Pasta, copia.pasta), nome, copia.conteudo, 0o755, 0o644); erro != nil {
 			return "", erro
 		}
 	}
@@ -94,8 +94,8 @@ func (service *FotoLocalService) Existe(arquivo string) bool {
 }
 
 // gravarInteiro usa outro nome até terminar, para ninguém ver uma foto pela metade.
-func gravarInteiro(pasta, nome string, conteudo []byte) error {
-	if erro := os.MkdirAll(pasta, 0o755); erro != nil {
+func gravarInteiro(pasta, nome string, conteudo []byte, permissaoDaPasta, permissao fs.FileMode) error {
+	if erro := os.MkdirAll(pasta, permissaoDaPasta); erro != nil {
 		return erro
 	}
 	parcial, erro := os.CreateTemp(pasta, "parcial-*")
@@ -110,7 +110,7 @@ func gravarInteiro(pasta, nome string, conteudo []byte) error {
 	if erro != nil {
 		return erro
 	}
-	if erro := os.Chmod(parcial.Name(), 0o644); erro != nil {
+	if erro := os.Chmod(parcial.Name(), permissao); erro != nil {
 		return erro
 	}
 	return os.Rename(parcial.Name(), filepath.Join(pasta, nome))

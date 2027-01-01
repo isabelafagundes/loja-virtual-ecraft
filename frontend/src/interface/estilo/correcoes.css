@@ -57,14 +57,15 @@ main :is(a, button, input, select, summary, [id]) { scroll-margin-block: 7rem 6r
 .secao--painel { padding-top: 0; }
 
 /* listagem */
-.lista-carregando { opacity: 0.55; }
+.lista-carregando { min-height: 100vh; opacity: 0.55; }
 .ver-mais { display: flex; margin: var(--e6) auto 0; }
 .vazio .vazio-sub { margin-top: var(--e3); font-size: 1.15rem; }
 .lateral { overscroll-behavior: contain; }
 @media (max-width: 56rem) { .lateral:not([open]) { width: 100%; } }
 
 /* produto */
-.carregando { min-height: 60vh; padding-top: var(--e6); color: var(--tinta-2); }
+/* Da altura da janela, para o rodapé não aparecer e sumir. */
+.carregando { min-height: 100vh; padding-top: var(--e6); color: var(--tinta-2); }
 .frete form, .resumo form { display: block; }
 .frete form label { font-weight: 600; }
 .frete form div { display: flex; gap: var(--e2); margin-top: var(--e1); }
@@ -90,3 +91,13 @@ details.resumo summary { min-height: var(--alvo); }
 .cartao-form > .aviso-add { margin-bottom: 0; }
 [data-topo="simples"] .vazio .atalhos { justify-content: center; }
 .atalhos { display: flex; flex-wrap: wrap; gap: var(--e3); }
+
+/* No computador, texto e foto dividem o mesmo espaço. Com título longo, letra maior ou janela baixa, o banner cresce em vez de esconder o texto atrás do topo. */
+@media (min-width: 56.0625rem) {
+  .slide { display: grid; }
+  .slide > .hero-foto, .hero .slide > .wrap { grid-area: 1 / 1; }
+  .hero .slide > .wrap { position: relative; inset: auto; width: 100%; }
+  .hero-foto img { min-height: 100%; object-fit: cover; }
+}
+/* Na janela estreita, a frase acaba antes da manga da blusa. */
+@media (min-width: 56.0625rem) and (max-width: 75rem) { .hero p.lead { max-width: 25rem; } }

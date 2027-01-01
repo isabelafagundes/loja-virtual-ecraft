@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { Link, Outlet } from 'react-router'
-import logo from '../../../assets/png/logo.png'
+import logo from '../../../assets/webp/logo.webp'
 import { rota } from '../../configuration/routes/rota'
 import { BotaoTamanhoTexto } from '../../widget/botao/BotaoTamanhoTexto'
 import { Icone } from '../../widget/icone/Icone'

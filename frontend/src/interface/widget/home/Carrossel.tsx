@@ -13,6 +13,7 @@ export function Carrossel({ banners }: { banners: Banner[] }) {
   const { posicao, pausado } = useEstado(state)
   // Também espera enquanto o mouse ou o foco está no banner, para ninguém perder a leitura.
   const [emUso, setEmUso] = useState(false)
+  const outrasFotos = useDepoisDeAbrir()
   const toque = useRef<number | null>(null)
 
   useEffect(() => {
@@ -35,16 +36,16 @@ export function Carrossel({ banners }: { banners: Banner[] }) {
     >
       <div className="slides" aria-live={pausado ? 'polite' : 'off'}>
         {banners.map((banner, indice) => (
-          <Slide key={banner.destino + banner.titulo} banner={banner} ativo={indice === posicao} primeiro={indice === 0} rotulo={`${indice + 1} de ${banners.length}`} />
+          <Slide key={indice} banner={banner} ativo={indice === posicao} primeiro={indice === 0} comFoto={indice === 0 || indice === posicao || outrasFotos} rotulo={`${indice + 1} de ${banners.length}`} />
         ))}
       </div>
       {banners.length > 1 && (
         <div className="barra-carrossel"><div className="wrap">
           <button className="car-btn" type="button" aria-label="Destaque anterior" onClick={() => { state.mover(-1) }}><Icone nome="anterior" /></button>
           <div className="car-pontos" role="group" aria-label="Escolher destaque">
-            {banners.map((banner, indice) => (
+            {banners.map((_, indice) => (
               <button
-                key={banner.destino + banner.titulo} type="button" className={indice === posicao ? 'ponto ativo' : 'ponto'}
+                key={indice} type="button" className={indice === posicao ? 'ponto ativo' : 'ponto'}
                 aria-label={`Destaque ${indice + 1}`} aria-current={indice === posicao ? 'true' : undefined} onClick={() => { state.irPara(indice) }}
               />
             ))}
@@ -59,15 +60,25 @@ export function Carrossel({ banners }: { banners: Banner[] }) {
   )
 }
 
-function Slide({ banner, ativo, primeiro, rotulo }: { banner: Banner; ativo: boolean; primeiro: boolean; rotulo: string }) {
+/** Vira verdadeiro quando o que ela vê primeiro já chegou. Numa conexão lenta, as fotos escondidas atrasavam a primeira. */
+function useDepoisDeAbrir(): boolean {
+  const [abriu, setAbriu] = useState(false)
+  useEffect(() => {
+    const relogio = setTimeout(() => { setAbriu(true) }, TROCA_MS / 2)
+    return () => { clearTimeout(relogio) }
+  }, [])
+  return abriu
+}
+
+function Slide({ banner, ativo, primeiro, comFoto, rotulo }: { banner: Banner; ativo: boolean; primeiro: boolean; comFoto: boolean; rotulo: string }) {
   const { etiqueta, titulo, destaque, texto, textoBotao, destino, foto, focoX } = banner
   const endereco = enderecoDaFoto(foto.arquivo)
   return (
     <div className={ativo ? 'slide ativo' : 'slide'} role="group" aria-roledescription="destaque" aria-label={rotulo}>
       <div className="hero-foto">
-        <img src={endereco} alt={foto.descricao} width="1866" height="842" style={{ objectPosition: `${focoX}% 40%` }} fetchPriority={primeiro ? 'high' : 'low'} />
+        {comFoto && <img src={endereco} alt={foto.descricao} width="1866" height="842" style={{ objectPosition: `${focoX}% 40%` }} fetchPriority={primeiro ? 'high' : 'low'} />}
         {/* Reflexo atrás do topo de vidro, para ele ter o que mostrar sem cobrir o rosto. */}
-        <img className="reflexo" src={endereco} alt="" width="1866" height="842" />
+        {comFoto && <img className="reflexo" src={endereco} alt="" width="1866" height="842" />}
       </div>
       <div className="wrap"><div className="hero-texto">
         {etiqueta && <span className="etiqueta">{etiqueta}</span>}

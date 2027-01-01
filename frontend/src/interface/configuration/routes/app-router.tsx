@@ -9,9 +9,9 @@ import { FavoritosPage } from '../../page/conta/FavoritosPage'
 import { GoogleSimuladoPage } from '../../page/conta/GoogleSimuladoPage'
 import { MeusDadosPage } from '../../page/conta/MeusDadosPage'
 import { VoltaDoGooglePage } from '../../page/conta/VoltaDoGooglePage'
+import { AjudaPage } from '../../page/loja/AjudaPage'
 import { CarrinhoPage } from '../../page/loja/CarrinhoPage'
 import { CompraPage } from '../../page/loja/CompraPage'
-import { EmBrevePage } from '../../page/loja/EmBrevePage'
 import { HomePage } from '../../page/loja/HomePage'
 import { LayoutCompra } from '../../page/loja/LayoutCompra'
 import { LayoutLoja } from '../../page/loja/LayoutLoja'
@@ -25,7 +25,6 @@ import { Raiz } from '../../page/loja/Raiz'
 import { SoComConta } from '../guards/SoComConta'
 import { rota } from './rota'
 
-const emBreve = <EmBrevePage />
 const PainelDaLoja = lazy(() => import('../../page/painel/PainelDaLoja'))
 
 export const rotas: RouteObject[] = [
@@ -55,7 +54,7 @@ export const rotas: RouteObject[] = [
           ] },
           { path: rota.excluirConta, element: <ExcluirContaPage /> },
           { path: rota.favoritos, element: <FavoritosPage /> },
-          { path: '/ajuda', element: emBreve },
+          { path: '/ajuda', element: <AjudaPage /> },
           { path: '*', element: <NaoEncontradaPage /> },
         ],
       },

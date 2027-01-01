@@ -1,0 +1,29 @@
+.campo :is(select, textarea) { width: 100%; min-height: 3rem; padding: 0.6rem 1rem; font: 400 1.0625rem/1.5 var(--fonte-texto); color: var(--tinta); background: var(--branco); border: 1.5px solid oklch(0.62 0.04 262); border-radius: var(--raio-btn); }
+.campo textarea { resize: vertical; }
+
+.ajuda-tela { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: var(--e6); align-items: start; }
+.ajuda-tela nav { position: sticky; top: 6.5rem; }
+.ajuda-tela nav ul { list-style: none; margin: 0; padding: 0; }
+.ajuda-tela nav a { display: flex; align-items: center; min-height: 2.85rem; font-weight: 600; }
+.passo-a-passo { list-style: none; margin: 0; padding: 0; counter-reset: p; display: grid; gap: var(--e4); }
+.passo-a-passo li { counter-increment: p; position: relative; padding-left: 3.2rem; min-height: 2.3rem; }
+.passo-a-passo li::before { content: counter(p); position: absolute; left: 0; top: 0.1rem; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: #fff; background: var(--azul); font: 600 1.1rem var(--fonte-titulo); }
+.passo-a-passo strong { display: block; font-size: 1.1rem; }
+.ajuda-tela .btn { margin-top: var(--e4); }
+.duvida { border-top: 1px solid var(--linha); }
+.duvida summary { padding-block: 0.85rem; font-weight: 600; cursor: pointer; }
+.duvida p { padding-bottom: var(--e4); }
+@media (max-width: 60rem) {
+  .ajuda-tela { grid-template-columns: minmax(0, 1fr); gap: var(--e5); }
+  .ajuda-tela nav { position: static; }
+}
+
+.ajuda-tela section:focus { outline: none; }
+.ajuda-tela section { scroll-margin-top: 9rem; }
+.ajuda-tela h3 { margin-block: var(--e5) var(--e2); font-size: 1.15rem; }
+.dados-de-contato { display: grid; gap: var(--e2) var(--e5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 0; }
+.dados-de-contato dt { color: var(--tinta-2); }
+.dados-de-contato dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* Fora da tela em vez de display: none, que alguns programas reconhecem. */
+.isca { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }
+.isca input { min-width: 3rem; min-height: 3rem; }

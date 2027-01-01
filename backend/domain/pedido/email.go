@@ -20,6 +20,10 @@ const (
 	EmailReembolsado TipoEmail = "reembolsado"
 	// EmailDevolucao avisa que o dinheiro entrou, mas não há pedido para entregar.
 	EmailDevolucao TipoEmail = "devolucao"
+	// EmailReembolso conta uma devolução que não encerra o pedido. A referência é o ID dela.
+	EmailReembolso TipoEmail = "reembolso"
+	// EmailRastreio corrige o código. A referência é o código novo.
+	EmailRastreio TipoEmail = "rastreio"
 )
 
 // A separação não manda e-mail: é um passo de dentro da loja.
@@ -57,7 +61,32 @@ func (pedido *Pedido) EmailsDesde(antes *Pedido) []AvisoDeEmail {
 			avisos = append(avisos, AvisoDeEmail{Tipo: EmailDevolucao, Referencia: pagamento.ID})
 		}
 	}
+	if pedido.dados.Situacao == Enviado && antes.dados.Situacao == Enviado && pedido.dados.Entrega.Rastreio != antes.dados.Entrega.Rastreio {
+		avisos = append(avisos, AvisoDeEmail{Tipo: EmailRastreio, Referencia: pedido.dados.Entrega.Rastreio})
+	}
+	for _, reembolso := range pedido.dados.Reembolsos {
+		anterior := antes.acharReembolso(reembolso.ID)
+		if reembolso.Situacao == ReembolsoFeito && (anterior == nil || anterior.Situacao != ReembolsoFeito) && !pedido.jaContou(antes, reembolso) {
+			avisos = append(avisos, AvisoDeEmail{Tipo: EmailReembolso, Referencia: reembolso.ID})
+		}
+	}
 	return avisos
+}
+
+// jaContou quer dizer que o e-mail de pedido reembolsado já fala desta devolução.
+func (pedido *Pedido) jaContou(antes *Pedido, reembolso Reembolso) bool {
+	if pedido.dados.Situacao != Reembolsado {
+		return false
+	}
+	devolvido := func(dono *Pedido) domain.Dinheiro {
+		for _, pagamento := range dono.dados.Pagamentos {
+			if pagamento.ID == reembolso.Pagamento {
+				return pagamento.Devolvido
+			}
+		}
+		return 0
+	}
+	return antes.dados.Situacao != Reembolsado || devolvido(antes) == devolvido(pedido)
 }
 
 type Botao struct {
@@ -84,7 +113,7 @@ var brasilia = time.FixedZone("Brasília", -3*60*60)
 
 // Escrever monta o e-mail com a situação de agora. Devolve falso se ele já não faz
 // sentido, por exemplo o aviso para pagar um pedido que já foi pago.
-func (pedido *Pedido) Escrever(tipo TipoEmail, enderecoDaLoja string) (Mensagem, bool) {
+func (pedido *Pedido) Escrever(aviso AvisoDeEmail, enderecoDaLoja string) (Mensagem, bool) {
 	dados := pedido.dados
 	if pedido.Apagado() {
 		return Mensagem{}, false
@@ -95,7 +124,7 @@ func (pedido *Pedido) Escrever(tipo TipoEmail, enderecoDaLoja string) (Mensagem,
 	escrever := func(assunto, titulo string, paragrafos ...string) {
 		mensagem.Assunto, mensagem.Titulo, mensagem.Paragrafos = fmt.Sprintf("Pedido %d: %s", numero, assunto), titulo, paragrafos
 	}
-	switch tipo {
+	switch aviso.Tipo {
 	case EmailRecebido:
 		escrever("recebemos a sua compra", fmt.Sprintf("Recebemos o seu pedido, %s!", nome),
 			"Assim que o pagamento for confirmado, começamos a separar.", "Guarde este e-mail: pelo botão abaixo você acompanha o pedido quando quiser.")
@@ -124,6 +153,11 @@ func (pedido *Pedido) Escrever(tipo TipoEmail, enderecoDaLoja string) (Mensagem,
 		escrever("pagamento confirmado", fmt.Sprintf("Pagamento confirmado. Obrigada, %s!", nome), fmt.Sprintf("Recebemos %s e vamos começar a separar o seu pedido.", pedido.Total()))
 	case EmailEnviado:
 		escrever("está a caminho", "Seu pedido está a caminho", fmt.Sprintf("Foi por %s.", dados.Entrega.Nome), "Código de rastreio: "+dados.Entrega.Rastreio)
+	case EmailRastreio:
+		if aviso.Referencia != dados.Entrega.Rastreio {
+			return Mensagem{}, false
+		}
+		escrever("o código de rastreio mudou", "Corrigimos o código de rastreio", "O código certo é: "+dados.Entrega.Rastreio, "Use este no lugar do que mandamos antes.")
 	case EmailEntregue:
 		escrever("foi entregue", "Seu pedido foi entregue", fmt.Sprintf("Esperamos que você goste, %s.", nome), "Se algo não estiver certo, fale com a gente em até 7 dias.")
 	case EmailCancelado:
@@ -134,6 +168,12 @@ func (pedido *Pedido) Escrever(tipo TipoEmail, enderecoDaLoja string) (Mensagem,
 			"Se você pagou e recebeu este aviso, não se preocupe: quando o pagamento chegar, a gente avisa por aqui.")
 	case EmailReembolsado:
 		escrever("devolvemos o seu dinheiro", "Devolvemos o seu dinheiro", "O valor volta pela mesma forma de pagamento. No cartão, pode aparecer só na próxima fatura.")
+	case EmailReembolso:
+		reembolso := pedido.acharReembolso(aviso.Referencia)
+		if reembolso == nil {
+			return Mensagem{}, false
+		}
+		escrever("devolvemos "+reembolso.Valor.String(), "Devolvemos "+reembolso.Valor.String(), "O valor volta pela mesma forma de pagamento. No cartão, pode aparecer só na próxima fatura.")
 	case EmailDevolucao:
 		if pedido.ADevolver() == 0 {
 			return Mensagem{}, false

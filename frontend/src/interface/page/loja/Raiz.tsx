@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useInsertionEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { variaveisDoTema } from '../../../domain/tema/tema'
 import { useModulo } from '../../configuration/module/app.module'
@@ -9,16 +9,17 @@ import { Ajuda } from '../../widget/ajuda/Ajuda'
 
 /** O que vale em todas as telas, com o topo completo ou com o simples. */
 export function Raiz() {
-  const { tamanhoTexto, menu, carrinho } = useModulo()
+  const { tamanhoTexto, menu, carrinho, ajuda } = useModulo()
   const { pathname } = useLocation()
   const nivel = useEstado(tamanhoTexto)
   useSincronizarConta()
   const naHome = pathname === rota.home
 
-  useLayoutEffect(() => {
+  // Antes de qualquer medida: o topo calcula a própria altura, e ela depende do tema.
+  useInsertionEffect(() => {
     for (const [nome, valor] of Object.entries(variaveisDoTema(nivel))) document.documentElement.style.setProperty(nome, valor)
   }, [nivel])
-  useLayoutEffect(() => { document.body.dataset.pagina = naHome ? 'home' : 'interna' }, [naHome])
+  useInsertionEffect(() => { document.body.dataset.pagina = naHome ? 'home' : 'interna' }, [naHome])
   useEffect(() => {
     // Outra aba mudou o carrinho.
     const reler = () => { carrinho.reler() }
@@ -33,8 +34,9 @@ export function Raiz() {
   useEffect(() => {
     if (anterior.current === pagina) return
     anterior.current = pagina
-    document.getElementById('conteudo')?.focus({ preventScroll: true })
-  }, [pagina])
+    // Quem abriu a ajuda enquanto a página trocava continua nela.
+    if (!ajuda.atual()) document.getElementById('conteudo')?.focus({ preventScroll: true })
+  }, [pagina, ajuda])
 
   return (
     <>

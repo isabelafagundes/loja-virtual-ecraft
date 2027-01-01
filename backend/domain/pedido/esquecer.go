@@ -9,7 +9,7 @@ var Terminadas = []Situacao{Entregue, Cancelado, Reembolsado}
 // CPF e endereço. De uma compra que nunca foi paga, não fica nada.
 // Devolve falso enquanto a loja ainda precisa falar com ela.
 func (pedido *Pedido) Esquecer() bool {
-	if !slices.Contains(Terminadas, pedido.dados.Situacao) || pedido.ADevolver() > 0 {
+	if !slices.Contains(Terminadas, pedido.dados.Situacao) || pedido.ADevolver() > 0 || pedido.Devolvendo() {
 		return false
 	}
 	pedido.dados.Comprador.Email, pedido.dados.Comprador.Telefone = "", ""

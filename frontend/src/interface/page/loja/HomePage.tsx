@@ -20,7 +20,7 @@ export function HomePage() {
       <title>eCraft — Stencils e Pintura</title>
       <h1 className="so-leitor">eCraft, stencils e materiais para artesanato</h1>
       {!dado && <div className="hero hero--espera" role="status"><span className="so-leitor">Carregando…</span></div>}
-      {dado && (dado.banners.length > 0 ? <Carrossel banners={dado.banners} /> : <div className="sem-banner" />)}
+      {dado && (dado.banners.length > 0 ? <Carrossel key={dado.banners.length} banners={dado.banners} /> : <div className="sem-banner" />)}
       <CartoesDepartamento departamentos={departamentos} />
       {dado && (
         <>

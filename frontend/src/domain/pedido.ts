@@ -19,6 +19,14 @@ export type SituacaoDoPagamento = 'pendente' | 'aprovado' | 'recusado' | 'cancel
 export const FORMAS = { pix: 'Pix', cartao: 'Cartão de crédito', boleto: 'Boleto', saldo: 'Saldo do Mercado Pago' } as const
 export type FormaDePagar = keyof typeof FORMAS
 
+const NAS_FRASES: Record<FormaDePagar, string> = { pix: 'Pix', cartao: 'cartão', boleto: 'boleto', saldo: 'saldo do Mercado Pago' }
+
+/** "Pix, cartão ou boleto" */
+export const descreverFormas = (formas: FormaDePagar[]): string => {
+  const frase = new Intl.ListFormat('pt-BR', { type: 'disjunction' }).format(formas.map((forma) => NAS_FRASES[forma]))
+  return frase.charAt(0).toUpperCase() + frase.slice(1)
+}
+
 /** Uma linha da lista de produtos, no resumo da compra e no pedido. */
 export interface ItemComprado { sku: string; nome: string; rotuloOpcao: string; opcao: string; foto: Foto; quantidade: number; totalCentavos: number }
 
@@ -43,9 +51,13 @@ export interface Pedido {
   vencido: boolean
   /** Dinheiro que entrou fora do prazo ou em dobro. */
   aDevolverCentavos: number
+  /** O que já voltou para ela. */
+  devolvidoCentavos: number
   diasParaPostar: number
   /** Mostra os botões da demonstração. */
   simulado: boolean
+  /** As formas de pagamento ligadas hoje. */
+  formas: FormaDePagar[]
 }
 
 const ETAPAS = ['aguardando-pagamento', 'pago', 'em-separacao', 'enviado', 'entregue'] as const
@@ -67,3 +79,5 @@ export function montarEtapas(situacao: SituacaoDoPedido): Etapa[] {
 const FUSO = { timeZone: 'America/Sao_Paulo' } as const
 export const emData = (instante: string): string => new Date(instante).toLocaleDateString('pt-BR', FUSO)
 export const emHora = (instante: string): string => new Date(instante).toLocaleTimeString('pt-BR', { ...FUSO, hour: '2-digit', minute: '2-digit' })
+/** "31/12/2026 às 14:30" */
+export const emDataEHora = (instante: string): string => `${emData(instante)} às ${emHora(instante)}`

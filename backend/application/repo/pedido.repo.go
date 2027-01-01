@@ -19,6 +19,10 @@ type PedidoRepo interface {
 	ObterEsperando(contexto context.Context) ([]*pedido.Pedido, error)
 	// ObterParaSeparar traz os que já foram pagos, do mais antigo para o mais novo.
 	ObterParaSeparar(contexto context.Context) ([]*pedido.Pedido, error)
+	// ObterDevolvendo traz os que têm uma devolução sem resposta do provedor.
+	ObterDevolvendo(contexto context.Context) ([]*pedido.Pedido, error)
+	// Buscar traz do mais novo para o mais antigo.
+	Buscar(contexto context.Context, filtro pedido.Filtro) ([]*pedido.Pedido, error)
 }
 
 // VendaRepo conta as peças vendidas de cada produto. Pedido sem pagamento, cancelado ou reembolsado não conta.

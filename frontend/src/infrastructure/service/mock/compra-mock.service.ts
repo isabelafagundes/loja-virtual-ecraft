@@ -28,7 +28,7 @@ export class CompraMockService implements CompraService {
       numero: 1001 + this.pedidos.size, codigo, situacao: 'aguardando-pagamento', criadoEm: new Date(agora).toISOString(), venceEm: new Date(agora + 30 * 60_000).toISOString(),
       primeiroNome: comprador.nome.split(' ')[0] ?? '', email: comprador.email, destino, entrega: { ...opcao, rastreio: '' },
       itens: conta.itens, produtosCentavos: conta.produtosCentavos, totalCentavos: conta.totalCentavos,
-      pagamento: null, parcelamento: conta.parcelamento, podePagar: true, vencido: false, aDevolverCentavos: 0, diasParaPostar: 2, simulado: true,
+      pagamento: null, parcelamento: conta.parcelamento, podePagar: true, vencido: false, aDevolverCentavos: 0, devolvidoCentavos: 0, diasParaPostar: 2, simulado: true, formas: ['pix', 'cartao', 'boleto', 'saldo'],
     }
     this.pedidos.set(codigo, pedido)
     return pedido

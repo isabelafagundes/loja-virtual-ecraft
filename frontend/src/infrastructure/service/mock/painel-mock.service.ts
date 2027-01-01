@@ -1,6 +1,10 @@
+import type { BannerDoPainel, DadosDasRegras, DadosDeContato, DadosDoBanner, Regras, Servicos, TermoBuscado, Textos, Vitrines } from '../../../domain/conteudo-do-painel'
+import { bannerVazio } from '../../../domain/conteudo-do-painel'
 import { Falha } from '../../../domain/falha'
 import type { DonoDaFoto, Importacao, LinhaDaPrevia } from '../../../domain/importacao'
-import type { Administrador, DadosDoProduto, DepartamentoDoPainel, EstoqueDoPainel, InicioDoPainel, LinhaDoEstoque, Movimentacao, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
+import type { Administrador, DadosDoProduto, DepartamentoDoPainel, EstoqueDoPainel, InicioDoPainel, LinhaDoEstoque, MensagemRecebida, Movimentacao, PainelService, ProdutoDoPainel, ProdutoNaLista, Situacao } from '../../../domain/painel'
+import type { SituacaoDoPedido } from '../../../domain/pedido'
+import type { NovoReembolso, PaginaDePedidos, PedidoDoPainel, PedidoNaLista } from '../../../domain/pedido-do-painel'
 import type { Foto } from '../../../domain/vitrine'
 import { departamentos, produtos } from './catalogo'
 
@@ -13,10 +17,91 @@ export class PainelMockService implements PainelService {
     { sku: `SKU-${posicao + 1}`, nome: titulo, opcao: '', foto, saldo: posicao * 4 + 1, reservado: 0, disponivel: posicao * 4 + 1, baixo: posicao < 2 }
   ))
 
+  pedidos: PedidoDoPainel[] = [{
+    numero: 1001, codigo: 'pedido-1001', situacao: 'pago', criadoEm: '2026-12-27T12:00:00Z', venceEm: '2026-12-27T12:30:00Z',
+    comprador: { nome: 'Maria Exemplo', email: 'maria@exemplo.com', cpf: '12345678909', telefone: '11900000000' },
+    destino: { cep: '01001000', rua: 'Praça da Sé', numero: '10', complemento: '', bairro: 'Sé', cidade: 'São Paulo', estado: 'SP' },
+    entrega: { id: 'economica', nome: 'Entrega econômica', valorCentavos: 1490, diasMinimos: 5, diasMaximos: 7, rastreio: '' },
+    itens: [{ sku: 'SKU-1', nome: 'Stencil Cisnes', rotuloOpcao: 'Tamanho', opcao: '20 x 20 cm', foto: { arquivo: '', descricao: '' }, quantidade: 2, totalCentavos: 3180 }],
+    produtosCentavos: 3180, totalCentavos: 4670,
+    pagamentos: [{ id: 'pag-1', forma: 'pix', situacao: 'aprovado', valorCentavos: 4670, devolvidoCentavos: 0, restanteCentavos: 4670, criadoEm: '2026-12-27T12:05:00Z' }],
+    reembolsos: [], historico: [{ situacao: 'pago', em: '2026-12-27T12:05:00Z', responsavel: 'loja', observacao: '' }],
+    aDevolverCentavos: 0, livreCentavos: 4670, proximo: 'separar', temEtiqueta: false, podeGerarEtiqueta: false, podeTerNota: true, notaNumero: '', notaTemArquivo: false,
+  }]
+  /** O que o provedor responde à próxima devolução. */
+  resposta: 'feito' | 'andando' | 'recusado' = 'feito'
+  reembolsosPedidos: NovoReembolso[] = []
+
+  private emLinha({ numero, situacao, criadoEm, comprador, itens, totalCentavos, aDevolverCentavos, reembolsos }: PedidoDoPainel): PedidoNaLista {
+    const pecas = itens.reduce((soma, { quantidade }) => soma + quantidade, 0)
+    return { numero, situacao, criadoEm, nome: comprador.nome, pecas, totalCentavos, aDevolverCentavos, devolvendo: reembolsos.some((reembolso) => reembolso.situacao === 'andando') }
+  }
+
+  obterPedidos(texto: string, situacao: string, antes: number): Promise<PaginaDePedidos> {
+    const achados = this.pedidos.filter((pedido) => (!situacao || pedido.situacao === situacao || (situacao === 'a-devolver' && pedido.aDevolverCentavos > 0))
+      && (!antes || pedido.numero < antes) && `${pedido.numero} ${pedido.comprador.nome}`.toLowerCase().includes(texto.toLowerCase()))
+    return Promise.resolve({ pedidos: achados.slice(0, 2).map((pedido) => this.emLinha(pedido)), temMais: achados.length > 2 })
+  }
+
+  obterPedido(numero: string): Promise<PedidoDoPainel> {
+    const pedido = this.pedidos.find((outro) => String(outro.numero) === numero)
+    return pedido ? Promise.resolve(pedido) : Promise.reject(new Falha('PEDIDO_NAO_ENCONTRADO', 'Não achamos esse pedido.'))
+  }
+
+  private async mudarPedido(numero: number, mudar: (pedido: PedidoDoPainel) => Partial<PedidoDoPainel>): Promise<PedidoDoPainel> {
+    const atual = await this.obterPedido(String(numero))
+    const novo = { ...atual, ...mudar(atual) }
+    this.pedidos = this.pedidos.map((outro) => (outro.numero === numero ? novo : outro))
+    return novo
+  }
+
+  private passar(pedido: PedidoDoPainel, situacao: SituacaoDoPedido, observacao = ''): Pick<PedidoDoPainel, 'situacao' | 'historico'> {
+    return { situacao, historico: [...pedido.historico, { situacao, em: '2026-12-31T12:00:00Z', responsavel: 'Ana Exemplo', observacao }] }
+  }
+
+  separarPedido(numero: number): Promise<PedidoDoPainel> { return this.mudarPedido(numero, (pedido) => ({ ...this.passar(pedido, 'em-separacao'), proximo: 'enviar', podeGerarEtiqueta: true })) }
+
+  gerarEtiqueta(numero: number): Promise<PedidoDoPainel> {
+    return this.mudarPedido(numero, ({ entrega }) => ({ temEtiqueta: true, podeGerarEtiqueta: false, entrega: { ...entrega, rastreio: `EXEMPLO${numero}BR` } }))
+  }
+
+  enviarPedido(numero: number, rastreio: string): Promise<PedidoDoPainel> {
+    return this.mudarPedido(numero, (pedido) => ({ ...this.passar(pedido, 'enviado'), proximo: 'entregar', podeGerarEtiqueta: false, entrega: { ...pedido.entrega, rastreio } }))
+  }
+
+  corrigirRastreio(numero: number, rastreio: string): Promise<PedidoDoPainel> { return this.mudarPedido(numero, ({ entrega }) => ({ entrega: { ...entrega, rastreio } })) }
+
+  entregarPedido(numero: number): Promise<PedidoDoPainel> { return this.mudarPedido(numero, (pedido) => ({ ...this.passar(pedido, 'entregue'), proximo: '' })) }
+
+  anotarNota(numero: number, nota: string): Promise<PedidoDoPainel> { return this.mudarPedido(numero, () => ({ notaNumero: nota })) }
+
+  enviarNota(numero: number, pdf: File): Promise<PedidoDoPainel> {
+    return pdf.type === 'application/pdf' ? this.mudarPedido(numero, () => ({ notaTemArquivo: true })) : Promise.reject(new Falha('NOTA_INVALIDA', 'Este arquivo não é um PDF.'))
+  }
+
+  reembolsar(numero: number, reembolso: NovoReembolso): Promise<PedidoDoPainel> {
+    this.reembolsosPedidos.push(reembolso)
+    const { chave, pagamento, valorCentavos, restanteVistoCentavos, motivo, voltamPecas } = reembolso
+    return this.mudarPedido(numero, (pedido) => {
+      const dono = pedido.pagamentos.find(({ id }) => id === pagamento)
+      if (dono?.restanteCentavos !== restanteVistoCentavos) throw new Falha('REEMBOLSO_MUDOU', 'Este pedido mudou enquanto você olhava.')
+      const situacao = this.resposta
+      const sai = situacao === 'recusado' ? 0 : valorCentavos
+      const livreCentavos = pedido.livreCentavos - sai
+      return {
+        livreCentavos, aDevolverCentavos: Math.max(0, pedido.aDevolverCentavos - sai),
+        pagamentos: pedido.pagamentos.map((outro) => (outro === dono ? { ...outro, restanteCentavos: outro.restanteCentavos - sai, devolvidoCentavos: outro.devolvidoCentavos + (situacao === 'feito' ? sai : 0) } : outro)),
+        reembolsos: [...pedido.reembolsos, { id: chave, pagamento, valorCentavos, motivo, voltamPecas, situacao, responsavel: 'Ana Exemplo', em: '2026-12-31T12:00:00Z', recusa: situacao === 'recusado' ? 'Sem saldo na conta.' : '' }],
+        ...(livreCentavos === 0 && situacao === 'feito' && { ...this.passar(pedido, 'reembolsado', motivo), proximo: '' as const }),
+      }
+    })
+  }
+
   obterInicio(): Promise<InicioDoPainel> {
     const itens = [{ sku: 'SKU-1', nome: 'Stencil Cisnes', opcao: '20 x 20 cm', quantidade: 2 }]
     return Promise.resolve({
       paraSeparar: [{ numero: 1001, criadoEm: '2026-12-27T12:00:00Z', nome: 'Maria Exemplo', entrega: 'Entrega econômica', totalCentavos: 4670, itens }],
+      mensagens: this.mensagens.filter(({ respondidaEm }) => !respondidaEm).length, aDevolver: this.pedidos.filter(({ aDevolverCentavos }) => aDevolverCentavos > 0).map((pedido) => this.emLinha(pedido)),
       estoqueBaixo: this.estoque.filter(({ baixo }) => baixo),
     })
   }
@@ -146,4 +231,96 @@ export class PainelMockService implements PainelService {
     this.departamentos = this.departamentos.filter((item) => item.id !== id)
     return Promise.resolve()
   }
+
+  banners: BannerDoPainel[] = [
+    { ...bannerVazio, id: 'b1', titulo: 'Stencils feitos por nós', textoBotao: 'Ver os stencils', destino: '/departamento/stencils', foto: 'banner-pano-de-copa.webp', descricaoFoto: 'Mulher pintando', situacao: 'na-loja' },
+    { ...bannerVazio, id: 'b2', titulo: 'Natal', textoBotao: 'Ver', destino: '/saldao', foto: 'banner-jogo-americano.webp', descricaoFoto: 'Mesa de Natal', inicio: '2027-12-01T03:00:00Z', situacao: 'programado' },
+  ]
+  vitrines: Vitrines = { novidades: [], maisVendidos: [], comoComprar: true }
+  regras: Regras = {
+    freteGratisMinimoCentavos: 10000, freteGratisEstados: [], freteGratisServico: '', parcelamentoMinimoCentavos: 10000, parcelasMaximas: 3, minutosDoPix: 30, diasDoBoleto: 3,
+    diasParaPostar: 2, estoqueBaixo: 5, formas: ['pix', 'cartao', 'boleto', 'saldo'], entregas: [{ id: 'economica', nome: 'Entrega econômica' }, { id: 'rapida', nome: 'Entrega rápida (SEDEX)' }], estados: ['MG', 'RJ', 'SP'],
+  }
+  contato: DadosDeContato = { whatsapp: '', email: '', horario: '', razaoSocial: '', cnpj: '', endereco: '' }
+  textos: Textos = {
+    partes: [
+      { id: 'trocas', titulo: 'Trocas e devoluções', corpo: 'Você tem 7 dias.\n\nEscreva para {email}.', provisorio: false, responsavel: '' },
+      { id: 'privacidade', titulo: 'Privacidade', corpo: 'Rascunho.', provisorio: true, responsavel: '' },
+    ],
+    valores: [{ nome: 'email', texto: '(a definir)' }, { nome: 'frete-gratis', texto: 'R$ 100,00' }],
+  }
+  termos: TermoBuscado[] = [{ texto: 'cisnes', vezes: 3, oculto: false, ultimaEm: '2026-12-31T12:00:00Z' }]
+  servicos: Servicos = {
+    servicos: [
+      { id: 'pagamento', nome: 'Pagamento (Mercado Pago)', simulado: true, funcionando: true, detalhe: '' },
+      { id: 'cep', nome: 'Endereço pelo CEP (ViaCEP)', simulado: false, funcionando: false, detalhe: 'Não respondeu.' },
+    ],
+    notificacoes: [{ id: 'n1', pagamento: 'pag-1', pedido: 1001, resultado: 'tratado', detalhe: '', vezes: 2, primeiraEm: '2026-12-31T12:00:00Z', ultimaEm: '2026-12-31T12:01:00Z' }],
+  }
+
+  mensagens: MensagemRecebida[] = [
+    { id: 1, nome: 'Maria Exemplo', email: 'maria@exemplo.com', telefone: '11900000000', assunto: 'troca', pedido: 1001, texto: 'Quero trocar.\n<b>Obrigada</b>', criadaEm: '2026-12-31T12:00:00Z', responsavel: '' },
+  ]
+
+  obterMensagens(): Promise<MensagemRecebida[]> { return Promise.resolve(this.mensagens) }
+
+  marcarMensagem(id: number, respondida: boolean): Promise<void> {
+    this.mensagens = this.mensagens.map((mensagem) => (mensagem.id !== id ? mensagem : { ...mensagem, responsavel: respondida ? 'Ana Exemplo' : '', respondidaEm: respondida ? '2026-12-31T13:00:00Z' : '' }))
+    return Promise.resolve()
+  }
+
+  excluirMensagem(id: number): Promise<void> { this.mensagens = this.mensagens.filter((mensagem) => mensagem.id !== id); return Promise.resolve() }
+
+  obterBanners(): Promise<BannerDoPainel[]> { return Promise.resolve(this.banners) }
+
+  salvarBanner(banner: DadosDoBanner): Promise<void> {
+    if (!banner.destino.startsWith('/')) return Promise.reject(new Falha('DADO_INVALIDO', 'O banner só pode levar a uma página da loja.', 'destino'))
+    const novo: BannerDoPainel = { ...banner, id: banner.id || 'b-novo', situacao: banner.ativo ? 'na-loja' : 'desligado' }
+    this.banners = banner.id ? this.banners.map((outro) => (outro.id === banner.id ? novo : outro)) : [...this.banners, novo]
+    return Promise.resolve()
+  }
+
+  excluirBanner(id: string): Promise<void> { this.banners = this.banners.filter((banner) => banner.id !== id); return Promise.resolve() }
+
+  ordenarBanners(ids: string[]): Promise<void> { this.banners = this.banners.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); return Promise.resolve() }
+
+  obterVitrines(): Promise<Vitrines> { return Promise.resolve(this.vitrines) }
+
+  salvarVitrines(novidades: string[], maisVendidos: string[], comoComprar: boolean): Promise<void> {
+    const comNome = (ids: string[]) => ids.map((id) => ({ id, nome: this.produtos.find(({ produto }) => produto.id === id)?.produto.nome ?? id, naLoja: true }))
+    this.vitrines = { novidades: comNome(novidades), maisVendidos: comNome(maisVendidos), comoComprar }
+    return Promise.resolve()
+  }
+
+  obterRegras(): Promise<Regras> { return Promise.resolve(this.regras) }
+
+  salvarRegras(regras: DadosDasRegras): Promise<void> {
+    if (regras.parcelasMaximas > 12) return Promise.reject(new Falha('DADO_INVALIDO', 'O número de parcelas vai de 1 a 12.', 'parcelasMaximas'))
+    this.regras = { ...this.regras, ...regras }
+    return Promise.resolve()
+  }
+
+  obterContato(): Promise<DadosDeContato> { return Promise.resolve(this.contato) }
+
+  salvarContato(contato: DadosDeContato): Promise<void> {
+    if (contato.cnpj === '1') return Promise.reject(new Falha('DADO_INVALIDO', 'Confira o CNPJ: algum número não bate.', 'cnpj'))
+    this.contato = contato
+    return Promise.resolve()
+  }
+
+  obterTextos(): Promise<Textos> { return Promise.resolve(this.textos) }
+
+  salvarTexto(id: string, corpo: string): Promise<void> {
+    this.textos = { ...this.textos, partes: this.textos.partes.map((parte) => (parte.id === id ? { ...parte, corpo, provisorio: false, responsavel: 'Ana Exemplo', mudadoEm: '2026-12-31T12:00:00Z' } : parte)) }
+    return Promise.resolve()
+  }
+
+  obterTermos(): Promise<TermoBuscado[]> { return Promise.resolve(this.termos) }
+
+  ocultarTermo(texto: string, oculto: boolean): Promise<void> {
+    this.termos = this.termos.map((termo) => (termo.texto === texto ? { ...termo, oculto } : termo))
+    return Promise.resolve()
+  }
+
+  conferirServicos(): Promise<Servicos> { return Promise.resolve(this.servicos) }
 }

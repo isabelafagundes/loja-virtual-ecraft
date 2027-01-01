@@ -37,6 +37,9 @@ func (servico *ExclusaoContaMySQLService) Excluir(contexto context.Context, id s
 		if _, erro := transacao.ExecContext(contexto, "DELETE FROM acesso WHERE email = ?", email); erro != nil {
 			return erro
 		}
+		if _, erro := transacao.ExecContext(contexto, "DELETE FROM mensagem WHERE email = ?", email); erro != nil {
+			return erro
+		}
 		// Sessões, carrinho, endereços e favoritos saem junto.
 		_, erro = transacao.ExecContext(contexto, "DELETE FROM cliente WHERE id = ?", id)
 		return erro

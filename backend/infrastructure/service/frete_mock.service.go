@@ -13,6 +13,10 @@ type FreteMockService struct {
 	ForaDoAr bool
 }
 
+func (mock *FreteMockService) Servicos(context.Context) ([]frete.Servico, error) {
+	return []frete.Servico{{ID: "economica", Nome: "Entrega econômica"}, {ID: "rapida", Nome: "Entrega rápida (SEDEX)"}}, nil
+}
+
 func (mock *FreteMockService) Cotar(_ context.Context, destino frete.CEP, _ frete.Pacote) ([]frete.Servico, error) {
 	if mock.ForaDoAr {
 		return nil, frete.NovoFreteIndisponivel()

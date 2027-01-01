@@ -2,6 +2,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -52,7 +53,12 @@ func responderErro(resposta http.ResponseWriter, erro error) {
 			return
 		}
 	}
-	slog.Error("falha interna", "erro", erro)
+	// Quem fecha a página no meio cancela a consulta. Não é defeito, e encheria o registro.
+	if errors.Is(erro, context.Canceled) {
+		slog.Info("a visitante saiu antes da resposta")
+	} else {
+		slog.Error("falha interna", "erro", erro)
+	}
 	responderJSON(resposta, http.StatusInternalServerError, corpoErro{Codigo: "FALHA_INTERNA", Mensagem: "Algo deu errado do nosso lado. Tente de novo em instantes."})
 }
 

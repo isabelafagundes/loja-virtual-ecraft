@@ -17,9 +17,9 @@ func NovaFilaDeEmailMySQLService(banco *sql.DB) *FilaDeEmailMySQLService {
 
 func (servico *FilaDeEmailMySQLService) Prontos(contexto context.Context, agora time.Time) ([]service.EmailNaFila, error) {
 	var prontos []service.EmailNaFila
-	erro := percorrer(contexto, servico.banco, "SELECT id, pedido, tipo, tentativas FROM email WHERE enviado_em IS NULL AND tentar_em <= ? ORDER BY id LIMIT 50", []any{agora.UTC()}, func(ler func(...any) error) error {
+	erro := percorrer(contexto, servico.banco, "SELECT id, pedido, tipo, referencia, tentativas FROM email WHERE enviado_em IS NULL AND tentar_em <= ? ORDER BY id LIMIT 50", []any{agora.UTC()}, func(ler func(...any) error) error {
 		var email service.EmailNaFila
-		erro := ler(&email.ID, &email.Pedido, &email.Tipo, &email.Tentativas)
+		erro := ler(&email.ID, &email.Pedido, &email.Tipo, &email.Referencia, &email.Tentativas)
 		prontos = append(prontos, email)
 		return erro
 	})
@@ -38,6 +38,13 @@ func (servico *FilaDeEmailMySQLService) Pegar(contexto context.Context, email se
 func (servico *FilaDeEmailMySQLService) Concluir(contexto context.Context, id int64, em time.Time) error {
 	_, erro := servico.banco.ExecContext(contexto, "UPDATE email SET enviado_em = ? WHERE id = ?", em.UTC(), id)
 	return erro
+}
+
+func (servico *FilaDeEmailMySQLService) ContarAtrasados(contexto context.Context, agora time.Time) (int, error) {
+	quantos := 0
+	// Um e-mail sendo enviado agora já conta a primeira tentativa, com a próxima daqui a um minuto.
+	erro := servico.banco.QueryRowContext(contexto, "SELECT COUNT(*) FROM email WHERE enviado_em IS NULL AND (tentativas > 1 OR (tentativas = 1 AND tentar_em <= ?))", agora.UTC()).Scan(&quantos)
+	return quantos, erro
 }
 
 // enfileirar roda na mesma transação que muda o pedido.

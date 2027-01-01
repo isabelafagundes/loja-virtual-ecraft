@@ -9,7 +9,7 @@ func TestCriarHome(t *testing.T) {
 	for nome, dados := range map[string]Dados{
 		"repetido": {Novidades: []string{"a", "a"}},
 		"vazio":    {MaisVendidos: []string{""}},
-		"demais":   {Novidades: make([]string, 13)},
+		"demais":   {Novidades: []string{"a", "b", "c", "d", "e"}},
 	} {
 		if _, erro := CriarHome(dados); erro == nil {
 			t.Errorf("%s deveria ser recusado", nome)

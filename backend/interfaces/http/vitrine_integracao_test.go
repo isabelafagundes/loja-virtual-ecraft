@@ -48,6 +48,7 @@ func opcoesMySQL(banco *sql.DB) Opcoes {
 		Estoques: usecase.NovoEstoqueUseCase(repo.NovoEstoqueMySQLRepo(banco)), Configuracao: usecase.NovoConfiguracaoUseCase(repo.NovoConfiguracaoMySQLRepo(banco)),
 		Termos: usecase.NovoTermoBuscadoUseCase(repo.NovoTermoBuscadoMySQLRepo(banco)), Banners: usecase.NovoBannerUseCase(repo.NovoBannerMySQLRepo(banco)),
 		Home: usecase.NovoHomeUseCase(repo.NovoHomeMySQLRepo(banco)), Vendas: usecase.NovoVendaUseCase(repo.NovoPedidoMySQLRepo(banco)), Agora: time.Now,
+		Contato: usecase.NovoContatoUseCase(repo.NovoContatoMySQLRepo(banco)), Textos: usecase.NovoTextoUseCase(repo.NovoTextoMySQLRepo(banco)),
 	}
 	carrinho := carrinhoDeTeste(vitrine, &service.FreteMockService{})
 	compra := &component.CompraComponent{
@@ -56,7 +57,7 @@ func opcoesMySQL(banco *sql.DB) Opcoes {
 	}
 	provedor := service.NovoPagamentoMockService(time.Now)
 	pagamento := &component.PagamentoComponent{
-		Configuracao: vitrine.Configuracao, Pedidos: compra.Pedidos, Fechamento: compra.Fechamento, Provedor: provedor, Avisos: repo.NovoAvisoMySQLService(banco), Agora: time.Now,
+		Configuracao: vitrine.Configuracao, Pedidos: compra.Pedidos, Fechamento: compra.Fechamento, Provedor: provedor, Avisos: repo.NovoAvisoMySQLService(banco), Notificacoes: repo.NovaNotificacaoMySQLService(banco), Agora: time.Now,
 	}
 	google := &service.GoogleMockService{}
 	conta := &component.ContaComponent{
@@ -66,9 +67,13 @@ func opcoesMySQL(banco *sql.DB) Opcoes {
 		Pedidos: usecase.NovoPedidoUseCase(repo.NovoPedidoMySQLRepo(banco)), Vitrine: vitrine, Exclusao: repo.NovaExclusaoContaMySQLService(banco),
 		Email: &caixaDeEntrada{}, Google: google, Limite: &service.LimiteMemoriaService{Agora: time.Now}, TentativasPorVisitante: 1000, EnderecoDaLoja: "https://loja.test", Agora: time.Now, Simulado: true,
 	}
+	compra.Limite, compra.PedidosPorVisitante = conta.Limite, 1000
 	fotos := &service.FotoLocalService{Site: siteDeTeste}
-	painel := &component.PainelComponent{Fotos: fotos, Cadastro: usecase.NovoCadastroProdutoUseCase(repo.NovoProdutoMySQLRepo(banco), repo.NovoCadastroProdutoMySQLService(banco), fotos), Conta: conta, Administradores: conta.Administradores, Pedidos: compra.Pedidos, Vitrine: vitrine, Agora: time.Now}
-	return Opcoes{Conta: conta, Painel: painel, Site: siteDeTeste, Saude: banco.PingContext, Vitrine: vitrine, Carrinho: carrinho, Compra: compra, Pagamento: pagamento,
+	painel := &component.PainelComponent{Fotos: fotos, Cadastro: usecase.NovoCadastroProdutoUseCase(repo.NovoProdutoMySQLRepo(banco), repo.NovoCadastroProdutoMySQLService(banco), fotos), Conta: conta, Administradores: conta.Administradores, Pedidos: compra.Pedidos, Vitrine: vitrine, Agora: time.Now,
+		Pagamento: pagamento, Etiquetas: &service.EtiquetaMockService{}, Notas: &service.NotaLocalService{},
+		Frete: carrinho.Frete, Cep: compra.Cep, FilaDeEmail: repo.NovaFilaDeEmailMySQLService(banco), Simulados: []string{"pagamento", "frete", "email", "cep"}, Mensagens: usecase.NovoMensagemUseCase(repo.NovoMensagemMySQLRepo(banco))}
+	mensagens := &component.MensagemComponent{Mensagens: painel.Mensagens, Contato: vitrine.Contato, Email: conta.Email, Limite: conta.Limite, EnderecoDaLoja: conta.EnderecoDaLoja, EnviosPorVisitante: component.EnviosPorHora, Agora: time.Now}
+	return Opcoes{Conta: conta, Mensagens: mensagens, Painel: painel, Site: siteDeTeste, Saude: banco.PingContext, Vitrine: vitrine, Carrinho: carrinho, Compra: compra, Pagamento: pagamento,
 		Simulacao: &component.SimulacaoComponent{Pagamento: pagamento, Simulador: provedor, Google: google}}
 }
 
@@ -168,7 +173,7 @@ func TestVitrineComCatalogo(t *testing.T) {
 		if erro := regras.Salvar(contexto, configuracao.CarregarConfiguracao(dados)); erro != nil {
 			t.Fatal(erro)
 		}
-		esperado := `{"freteGratisMinimoCentavos":15000,"freteGratisNoBrasil":false,"parcelamentoMinimoCentavos":10000,"parcelasMaximas":3}`
+		esperado := `{"freteGratisMinimoCentavos":15000,"freteGratisNoBrasil":false,"parcelamentoMinimoCentavos":10000,"parcelasMaximas":3,"formas":["pix","cartao","boleto","saldo"]}`
 		if texto := pedir(t, rotas, "GET", "/api/vantagens", "", 200, nil); texto != esperado {
 			t.Error(texto)
 		}
@@ -299,11 +304,11 @@ func skusDe(t *testing.T, produtos *repo.ProdutoMySQLRepo, enderecos ...string) 
 }
 
 func TestVitrineComMuitosProdutos(t *testing.T) {
-	const quantos = 300
+	const quantos = 1000
 	banco, rotas := lojaMySQL(t)
 	produtos := repo.NovoProdutoMySQLRepo(banco)
 	for numero := range quantos {
-		codigo := fmt.Sprintf("P-%03d", numero)
+		codigo := fmt.Sprintf("P-%04d", numero)
 		item, erro := produto.CriarProduto(produto.Dados{ID: codigo, Codigo: codigo, Endereco: strings.ToLower(codigo), Nome: "Produto " + codigo, Departamentos: []string{"x"},
 			Fotos:     []produto.Foto{{Arquivo: "a.webp"}},
 			Variacoes: []produto.Variacao{{SKU: codigo, Preco: 1000, PesoGramas: 1, LarguraMM: 1, AlturaMM: 1, ComprimentoMM: 1}}})
@@ -317,7 +322,7 @@ func TestVitrineComMuitosProdutos(t *testing.T) {
 			t.Fatal(erro)
 		}
 	}
-	for paginas, esperado := range map[int]int{1: 24, 2: 48, 13: quantos} {
+	for paginas, esperado := range map[int]int{1: 24, 2: 48, 42: quantos} {
 		var listagem vitrine.Listagem
 		inicio := time.Now()
 		pedir(t, rotas, "GET", fmt.Sprintf("/api/produtos?paginas=%d", paginas), "", 200, &listagem)
@@ -328,6 +333,15 @@ func TestVitrineComMuitosProdutos(t *testing.T) {
 			t.Errorf("listar demorou %s", tempo)
 		} else {
 			t.Logf("%d páginas em %s", paginas, tempo)
+		}
+	}
+	for _, endereco := range []string{"/api/home", "/api/produtos?q=p-0999", "/api/produtos?ordem=menor", "/api/sugestoes?q=produto", "/api/produtos/p-0500", "/sitemap.xml"} {
+		inicio := time.Now()
+		pedir(t, rotas, "GET", endereco, "", 200, nil)
+		if tempo := time.Since(inicio); tempo > time.Second {
+			t.Errorf("%s demorou %s", endereco, tempo)
+		} else {
+			t.Logf("%s em %s", endereco, tempo)
 		}
 	}
 }

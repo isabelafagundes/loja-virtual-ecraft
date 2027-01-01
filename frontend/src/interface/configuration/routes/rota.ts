@@ -26,6 +26,9 @@ export const rota = {
   painel: {
     inicio: '/painel',
     pessoas: '/painel/pessoas',
+    pedidos: '/painel/pedidos',
+    filtrarPedidos: (filtros: Record<string, string>) => `/painel/pedidos?${new URLSearchParams(filtros).toString()}`,
+    pedido: (numero: number) => `/painel/pedidos/${numero}`,
     produtos: '/painel/produtos',
     produto: (id: string) => `/painel/produtos/${encodeURIComponent(id)}`,
     novoProduto: '/painel/produtos/novo',
@@ -38,6 +41,17 @@ export const rota = {
     departamentos: '/painel/departamentos',
     departamento: (id: string) => `/painel/departamentos/${encodeURIComponent(id)}`,
     novoDepartamento: '/painel/departamentos/novo',
+    mensagens: '/painel/mensagens',
+    ajustes: '/painel/ajustes',
+    paginaInicial: '/painel/ajustes/pagina-inicial',
+    /** Use "novo" para criar. */
+    banner: (id: string) => `/painel/ajustes/pagina-inicial/${encodeURIComponent(id)}`,
+    regras: '/painel/ajustes/vendas',
+    contato: '/painel/ajustes/contato',
+    textos: '/painel/ajustes/textos',
+    texto: (id: string) => `/painel/ajustes/textos/${encodeURIComponent(id)}`,
+    termos: '/painel/ajustes/buscas',
+    servicos: '/painel/ajustes/servicos',
   },
   ajuda: (assunto = '') => `/ajuda${assunto && `#${assunto}`}`,
 } as const

@@ -35,3 +35,11 @@ func (usecase *TermoBuscadoUseCase) ObterMaisBuscados(contexto context.Context) 
 	}
 	return textos, nil
 }
+
+func (usecase *TermoBuscadoUseCase) ObterTodos(contexto context.Context) ([]*termobuscado.TermoBuscado, error) {
+	return usecase.repo.ObterTodos(contexto)
+}
+
+func (usecase *TermoBuscadoUseCase) Ocultar(contexto context.Context, texto string, oculto bool) error {
+	return usecase.repo.Ocultar(contexto, texto, oculto)
+}

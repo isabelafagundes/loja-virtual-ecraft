@@ -50,6 +50,57 @@ func (repo *PedidoMySQLRepo) ObterParaSeparar(contexto context.Context) ([]*pedi
 	return achados, erro
 }
 
+func (repo *PedidoMySQLRepo) ObterDevolvendo(contexto context.Context) ([]*pedido.Pedido, error) {
+	return carregarPedidos(contexto, repo.banco, "numero IN (SELECT pedido FROM pedido_reembolso WHERE situacao = ?)", pedido.ReembolsoAndando)
+}
+
+// O mesmo que Pedido.ADevolver: o que ficou de um pedido que não foi vendido, ou que passa do total de um vendido.
+var comDinheiroADevolver = `(SELECT COALESCE(SUM(g.valor_centavos - g.devolvido_centavos), 0) FROM pedido_pagamento g WHERE g.pedido = numero AND g.situacao = 'aprovado')
+	> IF(situacao IN (` + interrogacoes(len(pedido.Vendidas)) + `), entrega_centavos + (SELECT SUM(i.preco_centavos * i.quantidade) FROM pedido_item i WHERE i.pedido = numero), 0)`
+
+func (repo *PedidoMySQLRepo) Buscar(contexto context.Context, filtro pedido.Filtro) ([]*pedido.Pedido, error) {
+	condicoes, valores := []string{"TRUE"}, []any{}
+	filtrar := func(condicao string, novos ...any) {
+		condicoes, valores = append(condicoes, condicao), append(valores, novos...)
+	}
+	if filtro.Situacao != "" {
+		filtrar("situacao = ?", filtro.Situacao)
+	}
+	if filtro.ComDinheiroADevolver {
+		var vendidas []any
+		for _, situacao := range pedido.Vendidas {
+			vendidas = append(vendidas, situacao)
+		}
+		filtrar(comDinheiroADevolver, vendidas...)
+	}
+	if filtro.Numero > 0 {
+		filtrar("numero = ?", filtro.Numero)
+	}
+	if filtro.Documento != "" {
+		filtrar("(cpf = ? OR telefone = ?)", filtro.Documento, filtro.Documento)
+	}
+	if filtro.Texto != "" {
+		parte := "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(filtro.Texto) + "%"
+		filtrar("(nome LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!')", parte, parte)
+	}
+	if filtro.AntesDe > 0 {
+		filtrar("numero < ?", filtro.AntesDe)
+	}
+	var numeros []any
+	erro := percorrer(contexto, repo.banco, "SELECT numero FROM pedido WHERE "+strings.Join(condicoes, " AND ")+" ORDER BY numero DESC LIMIT ?", append(valores, filtro.Limite), func(ler func(...any) error) error {
+		var numero int
+		erro := ler(&numero)
+		numeros = append(numeros, numero)
+		return erro
+	})
+	if erro != nil || len(numeros) == 0 {
+		return nil, erro
+	}
+	achados, erro := carregarPedidos(contexto, repo.banco, "numero IN ("+interrogacoes(len(numeros))+")", numeros...)
+	slices.SortFunc(achados, func(a, b *pedido.Pedido) int { return cmp.Compare(b.Dados().Numero, a.Dados().Numero) })
+	return achados, erro
+}
+
 func (repo *PedidoMySQLRepo) ContarPorProduto(contexto context.Context, desde time.Time) (map[string]int, error) {
 	valores := []any{desde.UTC()}
 	for _, situacao := range pedido.Vendidas {
@@ -78,17 +129,17 @@ func umPedido(achados []*pedido.Pedido, erro error) (*pedido.Pedido, error) {
 }
 
 // carregarPedidos recebe a condição escrita aqui no código. O valor vai sempre separado.
-func carregarPedidos(contexto context.Context, origem leitor, condicao string, valor any) ([]*pedido.Pedido, error) {
+func carregarPedidos(contexto context.Context, origem leitor, condicao string, valores ...any) ([]*pedido.Pedido, error) {
 	var todos []pedido.Dados
 	posicoes, numeros := map[int]int{}, []any{}
 	erro := percorrer(contexto, origem, `SELECT numero, codigo, chave, situacao, criado_em, vence_em, nome, email, cpf, telefone,
 		cep, rua, numero_endereco, complemento, bairro, cidade, estado,
-		entrega_servico, entrega_nome, entrega_centavos, entrega_dias_minimos, entrega_dias_maximos, rastreio, parcelas_maximas, esquecer
-		FROM pedido WHERE `+condicao+` ORDER BY vence_em, numero`, []any{valor}, func(ler func(...any) error) error {
+		entrega_servico, entrega_nome, entrega_centavos, entrega_dias_minimos, entrega_dias_maximos, rastreio, parcelas_maximas, dias_para_postar, esquecer, etiqueta, nota_numero, nota_arquivo
+		FROM pedido WHERE `+condicao+` ORDER BY vence_em, numero`, valores, func(ler func(...any) error) error {
 		var d pedido.Dados
 		if erro := ler(&d.Numero, &d.Codigo, &d.Chave, &d.Situacao, &d.CriadoEm, &d.VenceEm, &d.Comprador.Nome, &d.Comprador.Email, &d.Comprador.CPF, &d.Comprador.Telefone,
 			&d.Destino.CEP, &d.Destino.Rua, &d.Destino.Numero, &d.Destino.Complemento, &d.Destino.Bairro, &d.Destino.Cidade, &d.Destino.Estado,
-			&d.Entrega.Servico, &d.Entrega.Nome, &d.Entrega.Valor, &d.Entrega.DiasMinimos, &d.Entrega.DiasMaximos, &d.Entrega.Rastreio, &d.ParcelasMaximas, &d.Esquecer); erro != nil {
+			&d.Entrega.Servico, &d.Entrega.Nome, &d.Entrega.Valor, &d.Entrega.DiasMinimos, &d.Entrega.DiasMaximos, &d.Entrega.Rastreio, &d.ParcelasMaximas, &d.DiasParaPostar, &d.Esquecer, &d.Entrega.Etiqueta, &d.Nota.Numero, &d.Nota.Arquivo); erro != nil {
 			return erro
 		}
 		posicoes[d.Numero] = len(todos)
@@ -126,14 +177,27 @@ func carregarPedidos(contexto context.Context, origem leitor, condicao string, v
 	if erro != nil {
 		return nil, erro
 	}
-	erro = percorrer(contexto, origem, "SELECT pedido, id, forma, situacao, valor_centavos, criado_em FROM pedido_pagamento"+desses, numeros, func(ler func(...any) error) error {
+	erro = percorrer(contexto, origem, "SELECT pedido, id, forma, situacao, valor_centavos, devolvido_centavos, criado_em FROM pedido_pagamento"+desses, numeros, func(ler func(...any) error) error {
 		var numero int
 		var pagamento pedido.Pagamento
-		if erro := ler(&numero, &pagamento.ID, &pagamento.Forma, &pagamento.Situacao, &pagamento.Valor, &pagamento.CriadoEm); erro != nil {
+		if erro := ler(&numero, &pagamento.ID, &pagamento.Forma, &pagamento.Situacao, &pagamento.Valor, &pagamento.Devolvido, &pagamento.CriadoEm); erro != nil {
 			return erro
 		}
 		dono := &todos[posicoes[numero]]
 		dono.Pagamentos = append(dono.Pagamentos, pagamento)
+		return nil
+	})
+	if erro != nil {
+		return nil, erro
+	}
+	erro = percorrer(contexto, origem, "SELECT pedido, id, pagamento, valor_centavos, motivo, responsavel, em, voltam_pecas, situacao, recusa FROM pedido_reembolso"+desses, numeros, func(ler func(...any) error) error {
+		var numero int
+		var reembolso pedido.Reembolso
+		if erro := ler(&numero, &reembolso.ID, &reembolso.Pagamento, &reembolso.Valor, &reembolso.Motivo, &reembolso.Responsavel, &reembolso.Em, &reembolso.VoltamPecas, &reembolso.Situacao, &reembolso.Recusa); erro != nil {
+			return erro
+		}
+		dono := &todos[posicoes[numero]]
+		dono.Reembolsos = append(dono.Reembolsos, reembolso)
 		return nil
 	})
 	if erro != nil {

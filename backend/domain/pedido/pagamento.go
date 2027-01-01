@@ -38,7 +38,24 @@ type Pagamento struct {
 	Forma           Forma
 	Situacao        SituacaoPagamento
 	Valor           domain.Dinheiro
-	CriadoEm        time.Time
+	// Devolvido é quanto deste pagamento já voltou para a cliente.
+	Devolvido domain.Dinheiro
+	CriadoEm  time.Time
+}
+
+func (pagamento Pagamento) liquido() domain.Dinheiro {
+	if pagamento.Situacao != Aprovado {
+		return 0
+	}
+	return pagamento.Valor - pagamento.Devolvido
+}
+
+// devolver só cresce, porque os avisos podem chegar fora de ordem.
+func (pagamento *Pagamento) devolver(total domain.Dinheiro) {
+	pagamento.Devolvido = min(pagamento.Valor, max(pagamento.Devolvido, total))
+	if pagamento.Devolvido == pagamento.Valor {
+		pagamento.Situacao = PagamentoDevolvido
+	}
 }
 
 // Prazos dizem por quanto tempo a peça fica guardada em cada forma de pagar.
@@ -61,16 +78,25 @@ func pagamentoInvalido() error {
 // ReceberPagamento anota o que o provedor confirmou e muda o pedido se for o caso.
 // Repetir a mesma informação não tem efeito.
 func (pedido *Pedido) ReceberPagamento(novo Pagamento, prateleira Prateleira, prazos Prazos, agora time.Time) error {
-	if novo.ID == "" || novo.Valor <= 0 || avanco[novo.Situacao] == 0 || !slices.Contains([]Forma{Pix, Cartao, Boleto, Saldo}, novo.Forma) {
+	if novo.ID == "" || novo.Valor <= 0 || novo.Devolvido < 0 || novo.Devolvido > novo.Valor || avanco[novo.Situacao] == 0 || !slices.Contains([]Forma{Pix, Cartao, Boleto, Saldo}, novo.Forma) {
 		return pagamentoInvalido()
 	}
+	if novo.Situacao == PagamentoDevolvido {
+		novo.Devolvido = novo.Valor
+	} else if novo.Devolvido == novo.Valor {
+		novo.Situacao = PagamentoDevolvido
+	}
 	posicao := slices.IndexFunc(pedido.dados.Pagamentos, func(anterior Pagamento) bool { return anterior.ID == novo.ID })
+	if posicao >= 0 && novo.Situacao == Aprovado && pedido.dados.Pagamentos[posicao].Situacao == Aprovado {
+		pedido.dados.Pagamentos[posicao].devolver(novo.Devolvido)
+		return nil
+	}
 	if posicao >= 0 && avanco[novo.Situacao] <= avanco[pedido.dados.Pagamentos[posicao].Situacao] {
 		return nil
 	}
 	novo.CriadoEm = novo.CriadoEm.UTC()
 	if posicao >= 0 {
-		pedido.dados.Pagamentos[posicao].Situacao = novo.Situacao
+		pedido.dados.Pagamentos[posicao].Situacao, pedido.dados.Pagamentos[posicao].Devolvido = novo.Situacao, novo.Devolvido
 	} else {
 		pedido.dados.Pagamentos = append(pedido.dados.Pagamentos, novo)
 	}
@@ -80,9 +106,14 @@ func (pedido *Pedido) ReceberPagamento(novo Pagamento, prateleira Prateleira, pr
 	case Aprovado:
 		return pedido.quitar(novo, prateleira, agora)
 	case PagamentoDevolvido:
-		if pedido.vendido() && pedido.recebido() < pedido.Total() {
-			return pedido.mudar(Reembolsado, Loja, "Pagamento devolvido", agora)
+		// Pode ser a notícia de uma devolução pedida no painel, que chegou antes da resposta.
+		var origem *Reembolso
+		for posicao := range pedido.dados.Reembolsos {
+			if reembolso := &pedido.dados.Reembolsos[posicao]; reembolso.Pagamento == novo.ID && reembolso.Situacao == ReembolsoAndando {
+				origem = reembolso
+			}
 		}
+		return pedido.encerrarSemDinheiro(origem, prateleira, agora)
 	}
 	return nil
 }
@@ -133,12 +164,11 @@ func (pedido *Pedido) quitar(novo Pagamento, prateleira Prateleira, agora time.T
 
 func (pedido *Pedido) vendido() bool { return slices.Contains(Vendidas, pedido.dados.Situacao) }
 
+// recebido desconta o que já foi devolvido.
 func (pedido *Pedido) recebido() domain.Dinheiro {
 	soma := domain.Dinheiro(0)
 	for _, pagamento := range pedido.dados.Pagamentos {
-		if pagamento.Situacao == Aprovado {
-			soma += pagamento.Valor
-		}
+		soma += pagamento.liquido()
 	}
 	return soma
 }

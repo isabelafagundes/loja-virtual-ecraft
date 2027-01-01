@@ -72,7 +72,7 @@ func TestTextoDosEmails(t *testing.T) {
 		{EmailReembolsado, em(Reembolsado), []string{"Devolvemos o seu dinheiro"}},
 		{EmailDevolucao, em(Cancelado, tentativa("1", Pix, Aprovado)), []string{"Vamos devolver", "79,60"}},
 	} {
-		mensagem, vale := caso.pedido.Escrever(caso.tipo, "https://loja.test")
+		mensagem, vale := caso.pedido.Escrever(AvisoDeEmail{Tipo: caso.tipo}, "https://loja.test")
 		texto := fmt.Sprint(mensagem)
 		if !vale || mensagem.Para != "maria@exemplo.com" || !strings.HasPrefix(mensagem.Assunto, "Pedido 1001: ") || mensagem.Botao.Endereco != "https://loja.test/pedido/"+strings.Repeat("c", 26) {
 			t.Errorf("%s: %+v", caso.tipo, mensagem)
@@ -93,7 +93,7 @@ func TestTextoDosEmails(t *testing.T) {
 	for tipo, atual := range map[TipoEmail]*Pedido{
 		EmailPendente: em(Pago, tentativa("1", Pix, Aprovado)), EmailCancelado: em(Pago), EmailDevolucao: em(Pago, tentativa("1", Pix, Aprovado)), "outro": em(Pago),
 	} {
-		if _, vale := atual.Escrever(tipo, ""); vale {
+		if _, vale := atual.Escrever(AvisoDeEmail{Tipo: tipo}, ""); vale {
 			t.Errorf("%s não deveria sair", tipo)
 		}
 	}

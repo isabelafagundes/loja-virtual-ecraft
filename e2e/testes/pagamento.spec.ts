@@ -14,7 +14,7 @@ const emails = (numero: string): string[] => {
 const pagar = (page: Page) => page.getByRole('button', { name: /^Pagar R/ }).click()
 
 test('Pix: do pagamento à entrega, sem mostrar dados pessoais', async ({ page, browser }) => {
-  await fazerPedido(page)
+  await fazerPedido(page, 'pincel-chato')
   await pagar(page)
   await expect(titulo(page)).toHaveText('Falta só pagar o Pix')
   await expect(page.locator('.acao .num')).toHaveCount(0)
@@ -48,7 +48,7 @@ test('Pix: do pagamento à entrega, sem mostrar dados pessoais', async ({ page, 
 })
 
 test('recusado, nova tentativa e voltar nunca marca como pago', async ({ page }) => {
-  await fazerPedido(page)
+  await fazerPedido(page, 'pincel-chato')
   const codigo = page.url().split('/').at(-1) ?? ''
   await page.goto(`/pedido/${codigo}?status=approved&collection_status=approved`)
   await expect(titulo(page)).toHaveText('Falta pagar o pedido')
@@ -68,7 +68,7 @@ test('recusado, nova tentativa e voltar nunca marca como pago', async ({ page })
 })
 
 test('acesso: pagamento, boleto pendente e pedido', async ({ page }) => {
-  await fazerPedido(page)
+  await fazerPedido(page, 'pincel-chato')
   await conferirAcesso(page)
   await page.getByRole('radio', { name: /Boleto/ }).check()
   await pagar(page)

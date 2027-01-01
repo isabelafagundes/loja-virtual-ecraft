@@ -7,7 +7,7 @@
 Trocar o pagamento simulado pelo real.
 
 ## O que fazer
-- [ ] Preferência do Checkout Pro, notificação assinada e reembolso
+- [ ] Preferência do Checkout Pro, notificação assinada e reembolso (a chave do reembolso vai como chave de idempotência)
 - [ ] Cancelamento do Pix pendente aos 30 minutos
 - [ ] Sem juros igual na conta e no painel
 - [ ] Reabrir o Pix ou o boleto pendente pela página do pedido, com o código de verdade no lugar do exemplo

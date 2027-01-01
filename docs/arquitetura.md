@@ -143,6 +143,12 @@ Fica em `domain/tema/` (`tema.ts`, `cor.ts`, `cores.ts`, `imagens-tema.ts`) e ge
 - **Painel:** usa a mesma conta e a mesma sessão da loja. Entra quem tem o e-mail na tabela `administrador`, conferida a cada chamada, e a entrada vale 7 dias. Toda rota nasce por `painel.atender`, que já faz essa conferência.
 - **Fotos do painel:** ficam numa pasta fora do site (`ECRAFT_PASTA_FOTOS`), com nome tirado do conteúdo. O servidor sempre refaz a imagem em JPEG e grava a grande, a pequena e a de prévia. A pasta precisa entrar na cópia de segurança. Trocar por um armazenamento na nuvem é trocar o `ArmazenamentoFotoService` e o `SiteComFotos`.
 - **Edição ao mesmo tempo:** o produto tem uma versão. Quem salva em cima de uma versão antiga recebe um aviso, e nada é sobrescrito.
+- **Textos da loja:** os textos padrão ficam em `domain/ajuda`, e só o que a família muda vai para o banco. Não existe HTML: `domain/texto.ts` separa parágrafos, listas, passos e perguntas, e o React mostra tudo como texto.
+- **Mensagens de contato:** ficam na tabela `mensagem` e aparecem no painel. Um campo escondido e um limite por endereço de internet seguram o spam. A loja avisa a família por e-mail, sem levar o que a pessoa escreveu.
+- **Limites por visitante:** entrar na conta, mandar mensagem e fechar pedido têm um limite por endereço de internet, guardado na memória. São 10 pedidos por hora e 30 por dia, para ninguém prender o estoque com pedidos que não vai pagar.
+- **Peso das páginas:** o servidor compacta o código do site e guarda o resultado na memória. As fotos dos banners escondidos só são baixadas depois da primeira.
+- **Notas fiscais:** o PDF fica numa pasta privada (`ECRAFT_PASTA_NOTAS`), nunca servida pelo site, e só o painel baixa. A pasta precisa entrar na cópia de segurança.
+- **Reembolso em duas etapas:** o pedido grava a intenção com uma chave antes de chamar o provedor e confirma depois. Sem resposta, fica em andamento e a tarefa periódica repete com a mesma chave, então o dinheiro nunca sai duas vezes. A soma das devoluções nunca passa do que foi pago.
 - **Pagamento repetido:** cada notificação recebida tem chave única no banco, então a segunda cópia não tem efeito.
 
 ## 10. Serviços externos
@@ -191,3 +197,17 @@ Tomadas na revisão do protótipo. Prevalecem sobre a especificação 0.2 onde h
 | Tintas | A loja não vende. Sai dos textos dos banners. |
 | Painel | Construído direto, sem protótipo, com o visual da loja. |
 | Saldo Mercado Pago | Não pode ser desligado no Checkout Pro (exceção ao RF-21). |
+
+## 14. Versão construída em 31/12/2026
+
+O que mudou em relação à especificação 0.2, além da seção 13:
+
+| Tema | Como ficou |
+|---|---|
+| Serviços externos | Pagamento, frete, etiqueta, e-mails e Google são simulados até as tarefas 27 e 28. Só o ViaCEP é real. |
+| Frete grátis | A família escolhe a entrega. Se ela não atender o CEP, vale a mais barata. |
+| Reembolso | Total ou parcial, sempre de um pagamento. As peças só voltam ao estoque na devolução total, e se a família marcar. |
+| Nota fiscal | Emitida fora da loja. O painel guarda o número e o PDF, que só a família vê. |
+| Textos da loja | Editados no painel. Quem somos, privacidade e termos são rascunhos até a família salvar. |
+| Contato | As mensagens chegam ao painel. A resposta sai pelo e-mail ou WhatsApp da família. |
+| Acompanhamento | A página do pedido se atualiza sozinha só enquanto espera o pagamento. Depois, quem avisa é o e-mail. |

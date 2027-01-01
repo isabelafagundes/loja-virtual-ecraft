@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import logo from '../../../assets/png/logo.png'
+import logo from '../../../assets/webp/logo.webp'
 import { contarPecas } from '../../../application/state/carrinho.state'
 import { useModulo } from '../../configuration/module/app.module'
 import { rota } from '../../configuration/routes/rota'

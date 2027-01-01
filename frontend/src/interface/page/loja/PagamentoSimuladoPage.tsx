@@ -21,10 +21,10 @@ export function PagamentoSimuladoPage() {
   return <EscolhaDePagamento pedido={recurso.dado} />
 }
 
-function EscolhaDePagamento({ pedido: { codigo, totalCentavos, parcelamento } }: { pedido: Pedido }) {
+function EscolhaDePagamento({ pedido: { codigo, totalCentavos, parcelamento, formas } }: { pedido: Pedido }) {
   const { compraService } = useModulo()
   const navegar = useNavigate()
-  const [forma, setForma] = useState<FormaDePagar>('pix')
+  const [forma, setForma] = useState<FormaDePagar>(formas[0] ?? 'pix')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const textos: Record<FormaDePagar, string> = {
@@ -57,7 +57,7 @@ function EscolhaDePagamento({ pedido: { codigo, totalCentavos, parcelamento } }:
         <form onSubmit={(evento: SubmitEvent) => { evento.preventDefault(); void pagar(false) }}>
           <fieldset className="escolhas">
             <legend className="so-leitor">Forma de pagamento</legend>
-            {(Object.keys(FORMAS) as FormaDePagar[]).map((opcao) => (
+            {formas.map((opcao) => (
               <label className="escolha" key={opcao}>
                 <input type="radio" name="forma" checked={opcao === forma} onChange={() => { setForma(opcao) }} />
                 <span><strong>{FORMAS[opcao]}</strong><span>{textos[opcao]}</span></span>

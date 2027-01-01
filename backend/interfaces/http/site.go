@@ -2,6 +2,7 @@ package http
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/xml"
 	"html/template"
 	"io/fs"
@@ -11,6 +12,7 @@ import (
 	"path"
 	"regexp"
 	"strings"
+	"sync"
 
 	"ecraft/backend/application/component"
 	"ecraft/backend/domain/vitrine"
@@ -21,10 +23,12 @@ type entrega struct {
 	vitrine *component.VitrineComponent
 	// endereco é o da loja na internet, sem barra no fim.
 	endereco string
+	// compactados guarda cada arquivo já compactado, pelo nome.
+	compactados *sync.Map
 }
 
 func registrarSite(rotas *http.ServeMux, opcoes Opcoes) {
-	entrega := entrega{opcoes.Site, opcoes.Vitrine, strings.TrimSuffix(opcoes.EnderecoDaLoja, "/")}
+	entrega := entrega{opcoes.Site, opcoes.Vitrine, strings.TrimSuffix(opcoes.EnderecoDaLoja, "/"), new(sync.Map)}
 	rotas.HandleFunc("GET /robots.txt", entrega.robos)
 	rotas.HandleFunc("GET /sitemap.xml", entrega.mapa)
 	rotas.Handle("/", entrega)
@@ -32,6 +36,33 @@ func registrarSite(rotas *http.ServeMux, opcoes Opcoes) {
 
 // fotoEnviada tem o nome tirado do conteúdo.
 var fotoEnviada = regexp.MustCompile(`^fotos/(pequenas/|previa/)?[0-9a-f]{32}\.jpg$`)
+
+// tipoCompactavel traz só o código do site. Fotos e letras já são compactadas.
+var tipoCompactavel = map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+
+// compactar diminui o arquivo uma vez só: o nome muda quando o conteúdo muda.
+func (entrega entrega) compactar(nome string) ([]byte, error) {
+	if pronto, existe := entrega.compactados.Load(nome); existe {
+		return pronto.([]byte), nil
+	}
+	conteudo, erro := fs.ReadFile(entrega.site, nome)
+	if erro != nil {
+		return nil, erro
+	}
+	var saida bytes.Buffer
+	compactador, erro := gzip.NewWriterLevel(&saida, gzip.BestCompression)
+	if erro != nil {
+		return nil, erro
+	}
+	if _, erro := compactador.Write(conteudo); erro != nil {
+		return nil, erro
+	}
+	if erro := compactador.Close(); erro != nil {
+		return nil, erro
+	}
+	entrega.compactados.Store(nome, saida.Bytes())
+	return saida.Bytes(), nil
+}
 
 // ServeHTTP devolve os arquivos do React. Endereço que não é arquivo recebe o
 // index.html, com o título e a descrição da página já escritos.
@@ -46,6 +77,17 @@ func (entrega entrega) ServeHTTP(resposta http.ResponseWriter, requisicao *http.
 		if strings.HasPrefix(nome, "assets/") || fotoEnviada.MatchString(nome) {
 			// O nome muda quando o conteúdo muda, então pode ficar guardado.
 			resposta.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
+		if tipo, compactavel := tipoCompactavel[path.Ext(nome)]; compactavel && strings.HasPrefix(nome, "assets/") {
+			resposta.Header().Set("Vary", "Accept-Encoding")
+			if strings.Contains(requisicao.Header.Get("Accept-Encoding"), "gzip") {
+				if menor, erro := entrega.compactar(nome); erro == nil {
+					resposta.Header().Set("Content-Type", tipo)
+					resposta.Header().Set("Content-Encoding", "gzip")
+					_, _ = resposta.Write(menor)
+					return
+				}
+			}
 		}
 		http.ServeFileFS(resposta, requisicao, entrega.site, nome)
 		return

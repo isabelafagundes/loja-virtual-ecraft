@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"slices"
 	"sync"
 	"time"
 
@@ -25,15 +26,18 @@ type PagamentoMockService struct {
 	Agora func() time.Time
 	// ForaDoAr imita o provedor sem responder. Só para testes.
 	ForaDoAr bool
+	// Recusar imita um pagamento que o provedor não aceita devolver. SemResposta devolve, mas a resposta se perde.
+	Recusar, SemResposta bool
 
 	trava      sync.Mutex
 	segredo    []byte
 	cobrancas  map[string]service.Cobranca
 	pagamentos []*pagamentoSimulado
+	devolucoes map[string]bool
 }
 
 func NovoPagamentoMockService(agora func() time.Time) *PagamentoMockService {
-	return &PagamentoMockService{Agora: agora, segredo: []byte(rand.Text()), cobrancas: map[string]service.Cobranca{}}
+	return &PagamentoMockService{Agora: agora, segredo: []byte(rand.Text()), cobrancas: map[string]service.Cobranca{}, devolucoes: map[string]bool{}}
 }
 
 var errForaDoAr = errors.New("o pagamento simulado está fora do ar")
@@ -100,6 +104,38 @@ func (mock *PagamentoMockService) Cancelar(_ context.Context, id string) error {
 	return nil
 }
 
+func (mock *PagamentoMockService) Devolver(_ context.Context, devolucao service.Devolucao) (pedido.Pagamento, error) {
+	sair, erro := mock.entrar()
+	if erro != nil {
+		return pedido.Pagamento{}, erro
+	}
+	defer sair()
+	var achado *pagamentoSimulado
+	for _, guardado := range mock.pagamentos {
+		if guardado.ID == devolucao.Pagamento.ID {
+			achado = guardado
+		}
+	}
+	if achado == nil {
+		// A loja foi reiniciada depois do pagamento.
+		achado = &pagamentoSimulado{devolucao.Codigo, devolucao.Pagamento}
+		mock.pagamentos = append(mock.pagamentos, achado)
+	}
+	if !mock.devolucoes[devolucao.Chave] {
+		if mock.Recusar || achado.Situacao != pedido.Aprovado || achado.Devolvido+devolucao.Valor > achado.Valor {
+			return pedido.Pagamento{}, service.NovaDevolucaoRecusada("O pagamento simulado recusou esta devolução.")
+		}
+		mock.devolucoes[devolucao.Chave] = true
+		if achado.Devolvido += devolucao.Valor; achado.Devolvido == achado.Valor {
+			achado.Situacao = pedido.PagamentoDevolvido
+		}
+	}
+	if mock.SemResposta {
+		return pedido.Pagamento{}, errors.New("a resposta do pagamento simulado se perdeu")
+	}
+	return achado.Pagamento, nil
+}
+
 func (mock *PagamentoMockService) Pagar(_ context.Context, codigo string, forma pedido.Forma, recusar bool) ([]byte, string, error) {
 	sair, erro := mock.entrar()
 	if erro != nil {
@@ -109,6 +145,9 @@ func (mock *PagamentoMockService) Pagar(_ context.Context, codigo string, forma 
 	cobranca, existe := mock.cobrancas[codigo]
 	if !existe {
 		return nil, "", service.NovoPagamentoNaoEncontrado()
+	}
+	if !slices.Contains(cobranca.Formas, forma) {
+		return nil, "", service.NovaFormaDesligada()
 	}
 	situacao := pedido.Aprovado
 	switch {

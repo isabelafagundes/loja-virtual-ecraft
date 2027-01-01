@@ -7,7 +7,8 @@ import (
 	"ecraft/backend/domain"
 )
 
-const fixadosMaximos = 12
+// A página inicial mostra 4 produtos em cada vitrine.
+const fixadosMaximos = 4
 
 type HomeInvalida struct{ domain.FalhaDominio }
 
@@ -34,7 +35,7 @@ func Padrao() *Home { return CarregarHome(Dados{ComoComprar: true}) }
 func CriarHome(dados Dados) (*Home, error) {
 	for _, fixados := range [][]string{dados.Novidades, dados.MaisVendidos} {
 		if len(fixados) > fixadosMaximos {
-			return nil, invalida("Cada vitrine pode ter até 12 produtos fixados.")
+			return nil, invalida("Cada vitrine pode ter até 4 produtos escolhidos.")
 		}
 		vistos := map[string]bool{"": true}
 		for _, id := range fixados {

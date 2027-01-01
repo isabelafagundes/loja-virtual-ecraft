@@ -54,7 +54,7 @@ func abrir(t *testing.T, conexao string) *sql.DB {
 
 func Limpar(t *testing.T, aberto *sql.DB) {
 	t.Helper()
-	for _, tabela := range []string{"administrador", "cliente", "acesso", "pedido", "pagamento_aviso", "produto", "departamento", "estoque_reserva", "estoque_movimentacao", "estoque", "configuracao", "termo_buscado", "banner", "home"} {
+	for _, tabela := range []string{"administrador", "cliente", "acesso", "pedido", "pagamento_aviso", "produto", "departamento", "estoque_reserva", "estoque_movimentacao", "estoque", "configuracao", "termo_buscado", "banner", "home", "contato", "ajuda_texto", "pagamento_notificacao", "mensagem"} {
 		if _, erro := aberto.Exec("DELETE FROM " + tabela); erro != nil {
 			t.Fatal(erro)
 		}

@@ -49,6 +49,8 @@ for (const [passo, titulo] of [['dados', 'Seus dados'], ['entrega', 'Onde vamos 
     if (passo === 'entrega') { await campo(page, 'CEP').pressSequentially('01001000'); await expect(page.getByRole('radio', { name: /econômica/ })).toBeVisible() }
     else if (passo === 'dados') await continuar(page)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo)
+    // O botão fica desligado enquanto o servidor refaz a conta, e a cor dele muda aos poucos.
+    if (passo === 'revisao') await expect(page.getByRole('button', { name: 'Ir para o pagamento' })).toBeEnabled()
     await conferirAcesso(page)
   })
 }

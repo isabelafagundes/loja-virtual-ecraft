@@ -19,6 +19,12 @@ func registrarVitrine(rotas *http.ServeMux, loja *component.VitrineComponent) {
 	rotas.HandleFunc("GET /api/vantagens", func(resposta http.ResponseWriter, requisicao *http.Request) {
 		responder(resposta)(loja.ObterVantagens(requisicao.Context()))
 	})
+	rotas.HandleFunc("GET /api/contato", func(resposta http.ResponseWriter, requisicao *http.Request) {
+		responder(resposta)(loja.ObterContato(requisicao.Context()))
+	})
+	rotas.HandleFunc("GET /api/ajuda", func(resposta http.ResponseWriter, requisicao *http.Request) {
+		responder(resposta)(loja.ObterAjuda(requisicao.Context()))
+	})
 	rotas.HandleFunc("GET /api/produtos", func(resposta http.ResponseWriter, requisicao *http.Request) {
 		filtro, erro := lerFiltro(requisicao.URL.Query())
 		if erro != nil {

@@ -55,7 +55,17 @@ test('as fotos carregam e o topo não cobre o banner', async ({ page }) => {
   }
   await page.evaluate(() => { scrollTo(0, 0) })
   await expect(page.locator('.topo:not(.rolou)')).toBeVisible()
-  const topo = await page.locator('.topo').boundingBox()
-  const texto = await page.locator('.slide.ativo .hero-texto').boundingBox()
-  expect(texto?.y).toBeGreaterThan((topo?.y ?? 0) + (topo?.height ?? 0))
+  // O título mais longo, na janela mais baixa e com a letra maior, é o caso apertado.
+  const sobra = () => page.evaluate(() => {
+    const topo = document.querySelector('.topo')?.getBoundingClientRect().bottom ?? 0
+    return Math.min(...[...document.querySelectorAll('.slide .hero-texto')].map((texto) => texto.getBoundingClientRect().top - topo))
+  })
+  const original = page.viewportSize() ?? { width: 0, height: 0 }
+  for (let nivel = 0; nivel < 3; nivel++) {
+    for (const tamanho of original.width > 1000 ? [original, { width: 1024, height: 600 }] : [original]) {
+      await page.setViewportSize(tamanho)
+      await expect.poll(sobra, { message: `letra ${nivel}, ${tamanho.width} x ${tamanho.height}` }).toBeGreaterThan(0)
+    }
+    await page.getByRole('button', { name: 'Aumentar letra' }).click()
+  }
 })

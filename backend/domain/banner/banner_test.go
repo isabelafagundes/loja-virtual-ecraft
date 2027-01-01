@@ -58,3 +58,18 @@ func TestCriarBannerInvalido(t *testing.T) {
 		}
 	}
 }
+
+func TestSituacao(t *testing.T) {
+	inicio := time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)
+	dados := valido()
+	dados.Inicio, dados.Fim = inicio, inicio.AddDate(0, 0, 10)
+	for agora, esperada := range map[time.Time]Situacao{inicio.Add(-time.Second): Programado, inicio: NaLoja, dados.Fim: Encerrado} {
+		if obtida := CarregarBanner(dados).Situacao(agora); obtida != esperada {
+			t.Errorf("%v: %s, esperava %s", agora, obtida, esperada)
+		}
+	}
+	dados.Ativo = false
+	if CarregarBanner(dados).Situacao(inicio) != Desligado {
+		t.Error("desligado vale mais que as datas")
+	}
+}

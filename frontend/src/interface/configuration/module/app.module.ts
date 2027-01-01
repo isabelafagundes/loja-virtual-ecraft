@@ -13,7 +13,7 @@ import type { Conta, ContaService } from '../../../domain/conta'
 import type { Listagem } from '../../../domain/listagem'
 import type { PainelService } from '../../../domain/painel'
 import type { Pedido } from '../../../domain/pedido'
-import type { DetalheProduto, Home, Moldura, ResumoProduto, VitrineService } from '../../../domain/vitrine'
+import type { DetalheProduto, Home, Moldura, ParteDaAjuda, ResumoProduto, VitrineService } from '../../../domain/vitrine'
 import { CarrinhoApiService } from '../../../infrastructure/service/api/carrinho-api.service'
 import { CompraApiService } from '../../../infrastructure/service/api/compra-api.service'
 import { ContaApiService } from '../../../infrastructure/service/api/conta-api.service'
@@ -32,6 +32,7 @@ export interface AppModule {
   ajuda: AberturaState
   moldura: RecursoState<Moldura>
   home: RecursoState<Home>
+  textosDaAjuda: RecursoState<ParteDaAjuda[]>
   listagem: RecursoState<Listagem>
   produto: RecursoState<DetalheProduto>
   carrinho: CarrinhoState
@@ -61,6 +62,7 @@ export function criarModulo(simulado: boolean): AppModule {
     ajuda: new AberturaState(),
     moldura: new RecursoState(),
     home: new RecursoState(),
+    textosDaAjuda: new RecursoState(),
     listagem: new RecursoState(),
     produto: new RecursoState(),
     carrinho: new CarrinhoState(() => localStorage),

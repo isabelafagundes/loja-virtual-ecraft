@@ -72,3 +72,15 @@ func TestPacoteEmpilhaAsPecas(t *testing.T) {
 		t.Errorf("%+v", pacote)
 	}
 }
+
+func TestFreteGratisNoServicoEscolhido(t *testing.T) {
+	servicos := []Servico{{ID: "economica", Valor: 1890}, {ID: "sedex", Valor: 2990}}
+	for servico, esperado := range map[string]string{"sedex": "sedex", "que-nao-atende-aqui": "economica", "": "economica"} {
+		dados := configuracao.Padrao().Dados()
+		dados.FreteGratisServico = servico
+		opcoes := Montar(servicos, 100_00, "SP", configuracao.CarregarConfiguracao(dados))
+		if opcoes[0].ID != esperado || opcoes[0].Valor != 0 || opcoes[1].Valor == 0 {
+			t.Errorf("%q: %+v", servico, opcoes)
+		}
+	}
+}

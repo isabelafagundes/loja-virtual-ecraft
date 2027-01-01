@@ -303,10 +303,11 @@ type Vantagens struct {
 	FreteGratisNoBrasil  bool            `json:"freteGratisNoBrasil"`
 	ParcelamentoMinimo   domain.Dinheiro `json:"parcelamentoMinimoCentavos"`
 	ParcelasMaximas      int             `json:"parcelasMaximas"`
+	Formas               []string        `json:"formas"`
 }
 
 func ResumirVantagens(regras *configuracao.Configuracao) Vantagens {
 	dados := regras.Dados()
 	return Vantagens{FreteGratisMinimo: dados.FreteGratisMinimo, FreteGratisNoBrasil: len(dados.FreteGratisEstados) == 0,
-		ParcelamentoMinimo: dados.ParcelamentoMinimo, ParcelasMaximas: dados.ParcelasMaximas}
+		ParcelamentoMinimo: dados.ParcelamentoMinimo, ParcelasMaximas: dados.ParcelasMaximas, Formas: dados.Formas}
 }

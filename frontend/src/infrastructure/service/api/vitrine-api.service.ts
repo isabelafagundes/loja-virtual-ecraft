@@ -1,13 +1,22 @@
-import type { Departamento, DetalheProduto, Home, Moldura, ResumoProduto, Vantagens, VitrineService } from '../../../domain/vitrine'
+import type { Contato, Departamento, DetalheProduto, Home, Moldura, ParteDaAjuda, ResumoProduto, Vantagens, VitrineService } from '../../../domain/vitrine'
 import { type Contexto, escreverFiltros, type Filtros, type Listagem } from '../../../domain/listagem'
+import type { NovaMensagem } from '../../../domain/mensagem'
 import { chamarApi } from './http-client'
 
 export class VitrineApiService implements VitrineService {
   async obterMoldura(): Promise<Moldura> {
-    const [departamentos, vantagens] = await Promise.all([
-      chamarApi<Departamento[]>('GET', '/departamentos'), chamarApi<Vantagens>('GET', '/vantagens'),
+    const [departamentos, vantagens, contato] = await Promise.all([
+      chamarApi<Departamento[]>('GET', '/departamentos'), chamarApi<Vantagens>('GET', '/vantagens'), chamarApi<Contato>('GET', '/contato'),
     ])
-    return { departamentos, vantagens }
+    return { departamentos, vantagens, contato }
+  }
+
+  obterAjuda(): Promise<ParteDaAjuda[]> {
+    return chamarApi('GET', '/ajuda')
+  }
+
+  enviarMensagem(mensagem: NovaMensagem): Promise<void> {
+    return chamarApi('POST', '/mensagens', mensagem)
   }
 
   obterHome(): Promise<Home> {

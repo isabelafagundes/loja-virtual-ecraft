@@ -20,6 +20,7 @@ export { expect }
 /** Sem falhas de acesso, sem rolagem lateral e com tudo o que se toca com pelo menos 48px, nos três tamanhos de letra. */
 export async function conferirAcesso(page: Page): Promise<void> {
   for (let nivel = 0; nivel < 3; nivel++) {
+    await semAnimacao(page)
     const analise = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
     expect(analise.violations.map(({ id, nodes }) => ({ id, onde: nodes.map(({ html }) => html) }))).toEqual([])
     expect(await alvosPequenos(page), 'alvos menores que 48px').toEqual([])
@@ -27,6 +28,10 @@ export async function conferirAcesso(page: Page): Promise<void> {
     await page.getByRole('button', { name: 'Aumentar letra' }).click()
   }
 }
+
+/** No meio de uma transição, a cor medida não é a que ela vê. O que se repete para sempre não conta. */
+const semAnimacao = (page: Page): Promise<unknown> => page.evaluate(() =>
+  Promise.allSettled(document.getAnimations().filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity).map(({ finished }) => finished)))
 
 export const sobraLateral = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 

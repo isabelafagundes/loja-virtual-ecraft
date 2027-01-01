@@ -24,11 +24,11 @@ func (servico *FechamentoPedidoMySQLService) Fechar(contexto context.Context, no
 		d := novo.Dados()
 		resultado, erro := transacao.ExecContext(contexto, `INSERT INTO pedido (codigo, chave, situacao, criado_em, vence_em, nome, email, cpf, telefone,
 			cep, rua, numero_endereco, complemento, bairro, cidade, estado,
-			entrega_servico, entrega_nome, entrega_centavos, entrega_dias_minimos, entrega_dias_maximos, rastreio, parcelas_maximas)
-			VALUES (`+interrogacoes(23)+`)`,
+			entrega_servico, entrega_nome, entrega_centavos, entrega_dias_minimos, entrega_dias_maximos, rastreio, parcelas_maximas, dias_para_postar)
+			VALUES (`+interrogacoes(24)+`)`,
 			d.Codigo, d.Chave, d.Situacao, d.CriadoEm.UTC(), d.VenceEm.UTC(), d.Comprador.Nome, d.Comprador.Email, d.Comprador.CPF, d.Comprador.Telefone,
 			d.Destino.CEP, d.Destino.Rua, d.Destino.Numero, d.Destino.Complemento, d.Destino.Bairro, d.Destino.Cidade, d.Destino.Estado,
-			d.Entrega.Servico, d.Entrega.Nome, d.Entrega.Valor, d.Entrega.DiasMinimos, d.Entrega.DiasMaximos, d.Entrega.Rastreio, d.ParcelasMaximas)
+			d.Entrega.Servico, d.Entrega.Nome, d.Entrega.Valor, d.Entrega.DiasMinimos, d.Entrega.DiasMaximos, d.Entrega.Rastreio, d.ParcelasMaximas, d.DiasParaPostar)
 		if erro != nil {
 			return erro
 		}
@@ -79,13 +79,21 @@ func (servico *FechamentoPedidoMySQLService) Alterar(contexto context.Context, c
 			return erro
 		}
 		d := alterado.Dados()
-		if _, erro := transacao.ExecContext(contexto, "UPDATE pedido SET situacao = ?, vence_em = ?, rastreio = ? WHERE numero = ?", d.Situacao, d.VenceEm.UTC(), d.Entrega.Rastreio, numero); erro != nil {
+		if _, erro := transacao.ExecContext(contexto, "UPDATE pedido SET situacao = ?, vence_em = ?, rastreio = ?, etiqueta = ?, nota_numero = ?, nota_arquivo = ? WHERE numero = ?",
+			d.Situacao, d.VenceEm.UTC(), d.Entrega.Rastreio, d.Entrega.Etiqueta, d.Nota.Numero, d.Nota.Arquivo, numero); erro != nil {
 			return erro
 		}
 		for posicao, pagamento := range d.Pagamentos {
-			if _, erro := transacao.ExecContext(contexto, `INSERT INTO pedido_pagamento (pedido, id, posicao, forma, situacao, valor_centavos, criado_em)
-				VALUES (?, ?, ?, ?, ?, ?, ?) AS novo ON DUPLICATE KEY UPDATE situacao = novo.situacao`,
-				numero, pagamento.ID, posicao, pagamento.Forma, pagamento.Situacao, pagamento.Valor, pagamento.CriadoEm.UTC()); erro != nil {
+			if _, erro := transacao.ExecContext(contexto, `INSERT INTO pedido_pagamento (pedido, id, posicao, forma, situacao, valor_centavos, devolvido_centavos, criado_em)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?) AS novo ON DUPLICATE KEY UPDATE situacao = novo.situacao, devolvido_centavos = novo.devolvido_centavos`,
+				numero, pagamento.ID, posicao, pagamento.Forma, pagamento.Situacao, pagamento.Valor, pagamento.Devolvido, pagamento.CriadoEm.UTC()); erro != nil {
+				return erro
+			}
+		}
+		for posicao, reembolso := range d.Reembolsos {
+			if _, erro := transacao.ExecContext(contexto, `INSERT INTO pedido_reembolso (pedido, id, posicao, pagamento, valor_centavos, motivo, responsavel, em, voltam_pecas, situacao, recusa)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS novo ON DUPLICATE KEY UPDATE situacao = novo.situacao, recusa = novo.recusa`,
+				numero, reembolso.ID, posicao, reembolso.Pagamento, reembolso.Valor, reembolso.Motivo, reembolso.Responsavel, reembolso.Em.UTC(), reembolso.VoltamPecas, reembolso.Situacao, reembolso.Recusa); erro != nil {
 				return erro
 			}
 		}

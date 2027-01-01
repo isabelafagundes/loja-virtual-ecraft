@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
-import logo from '../../../assets/png/logo.png'
+import logo from '../../../assets/webp/logo.webp'
 import { mensagemDe } from '../../../domain/falha'
 import { useModulo } from '../../configuration/module/app.module'
 import { rota } from '../../configuration/routes/rota'
@@ -11,10 +11,13 @@ import { Aviso } from '../formulario/Aviso'
 
 const partes = [
   { nome: 'Início', destino: rota.painel.inicio },
+  { nome: 'Pedidos', destino: rota.painel.pedidos },
+  { nome: 'Mensagens', destino: rota.painel.mensagens },
   { nome: 'Produtos', destino: rota.painel.produtos },
   { nome: 'Estoque', destino: rota.painel.estoque },
   { nome: 'Departamentos', destino: rota.painel.departamentos },
   { nome: 'Pessoas', destino: rota.painel.pessoas },
+  { nome: 'Ajustes', destino: rota.painel.ajustes },
 ]
 
 export function TopoDoPainel() {

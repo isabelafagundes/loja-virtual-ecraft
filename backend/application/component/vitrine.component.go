@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"ecraft/backend/application/usecase"
+	"ecraft/backend/domain/ajuda"
 	"ecraft/backend/domain/produto"
 	"ecraft/backend/domain/termobuscado"
 	"ecraft/backend/domain/vitrine"
@@ -24,6 +25,8 @@ type VitrineComponent struct {
 	Banners       *usecase.BannerUseCase
 	Home          *usecase.HomeUseCase
 	Vendas        *usecase.VendaUseCase
+	Contato       *usecase.ContatoUseCase
+	Textos        *usecase.TextoUseCase
 	Agora         func() time.Time
 }
 
@@ -69,6 +72,43 @@ func (component *VitrineComponent) ObterVantagens(contexto context.Context) (vit
 		return vitrine.Vantagens{}, erro
 	}
 	return vitrine.ResumirVantagens(regras), nil
+}
+
+// ObterContato é público: só tem o que a família quer mostrar.
+func (component *VitrineComponent) ObterContato(contexto context.Context) (vitrine.ResumoContato, error) {
+	achado, erro := component.Contato.Obter(contexto)
+	if erro != nil {
+		return vitrine.ResumoContato{}, erro
+	}
+	return vitrine.ResumirContato(achado), nil
+}
+
+func (component *VitrineComponent) ObterAjuda(contexto context.Context) ([]vitrine.ParteDaAjuda, error) {
+	partes, erro := component.Textos.ObterPartes(contexto)
+	if erro != nil {
+		return nil, erro
+	}
+	valores, erro := component.valoresDosTextos(contexto)
+	if erro != nil {
+		return nil, erro
+	}
+	prontas := []vitrine.ParteDaAjuda{}
+	for _, parte := range partes {
+		prontas = append(prontas, vitrine.ParteDaAjuda{ID: parte.ID, Titulo: parte.Titulo, Corpo: ajuda.Preencher(parte.Corpo, valores), Provisorio: parte.Provisorio})
+	}
+	return prontas, nil
+}
+
+func (component *VitrineComponent) valoresDosTextos(contexto context.Context) ([]ajuda.Valor, error) {
+	regras, erro := component.Configuracao.Obter(contexto)
+	if erro != nil {
+		return nil, erro
+	}
+	empresa, erro := component.Contato.Obter(contexto)
+	if erro != nil {
+		return nil, erro
+	}
+	return ajuda.Valores(regras, empresa), nil
 }
 
 func (component *VitrineComponent) Listar(contexto context.Context, pedido vitrine.Filtro) (vitrine.Listagem, error) {

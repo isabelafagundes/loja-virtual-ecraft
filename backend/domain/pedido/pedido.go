@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"ecraft/backend/domain"
 	"ecraft/backend/domain/estoque"
@@ -83,14 +82,16 @@ type Entrega struct {
 	DiasMinimos int
 	DiasMaximos int
 	Rastreio    string
+	// Etiqueta é o número dela na transportadora.
+	Etiqueta string
 }
 
 type Mudanca struct {
 	domain.ObjetoDeValor `json:"-"`
-	Situacao             Situacao
-	Em                   time.Time
-	Responsavel          string
-	Observacao           string
+	Situacao             Situacao  `json:"situacao"`
+	Em                   time.Time `json:"em"`
+	Responsavel          string    `json:"responsavel"`
+	Observacao           string    `json:"observacao"`
 }
 
 type Dados struct {
@@ -108,8 +109,12 @@ type Dados struct {
 	Entrega         Entrega
 	Itens           []Item
 	ParcelasMaximas int
-	Historico       []Mudanca
-	Pagamentos      []Pagamento
+	// DiasParaPostar é o prazo prometido na compra.
+	DiasParaPostar int
+	Historico      []Mudanca
+	Pagamentos     []Pagamento
+	Reembolsos     []Reembolso
+	Nota           NotaFiscal
 	// Esquecer quer dizer que ela excluiu a conta.
 	Esquecer bool
 }
@@ -152,7 +157,7 @@ func CriarPedido(dados Dados, agora time.Time, reserva time.Duration) (*Pedido, 
 		}
 	}
 	dados.Numero, dados.Situacao, dados.CriadoEm, dados.VenceEm = 0, AguardandoPagamento, agora.UTC(), agora.UTC().Add(reserva)
-	dados.Entrega.Rastreio, dados.Pagamentos = "", nil
+	dados.Entrega.Rastreio, dados.Entrega.Etiqueta, dados.Pagamentos, dados.Reembolsos, dados.Nota = "", "", nil, nil, NotaFiscal{}
 	dados.Historico = []Mudanca{{Situacao: AguardandoPagamento, Em: agora.UTC(), Responsavel: Loja}}
 	return CarregarPedido(dados), nil
 }
@@ -163,6 +168,7 @@ func (pedido *Pedido) Dados() Dados { return copiar(pedido.dados) }
 
 func copiar(dados Dados) Dados {
 	dados.Itens, dados.Historico, dados.Pagamentos = slices.Clone(dados.Itens), slices.Clone(dados.Historico), slices.Clone(dados.Pagamentos)
+	dados.Reembolsos = slices.Clone(dados.Reembolsos)
 	return dados
 }
 
@@ -242,26 +248,6 @@ func (pedido *Pedido) Cancelar(prateleira Prateleira, motivo, responsavel string
 // Vencido quer dizer que o prazo para pagar acabou.
 func (pedido *Pedido) Vencido(agora time.Time) bool {
 	return pedido.dados.Situacao == AguardandoPagamento && !agora.Before(pedido.dados.VenceEm)
-}
-
-func (pedido *Pedido) Separar(responsavel string, agora time.Time) error {
-	return pedido.mudar(EmSeparacao, responsavel, "", agora)
-}
-
-func (pedido *Pedido) Enviar(rastreio, responsavel string, agora time.Time) error {
-	rastreio = strings.TrimSpace(rastreio)
-	if rastreio == "" || utf8.RuneCountInString(rastreio) > 60 {
-		return invalido("Informe o código de rastreio, com até 60 letras.")
-	}
-	if erro := pedido.mudar(Enviado, responsavel, "", agora); erro != nil {
-		return erro
-	}
-	pedido.dados.Entrega.Rastreio = rastreio
-	return nil
-}
-
-func (pedido *Pedido) Entregar(responsavel string, agora time.Time) error {
-	return pedido.mudar(Entregue, responsavel, "", agora)
 }
 
 func (pedido *Pedido) mudar(para Situacao, responsavel, observacao string, agora time.Time) error {

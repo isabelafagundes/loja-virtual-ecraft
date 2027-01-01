@@ -24,6 +24,7 @@ type Opcoes struct {
 	Pagamento *component.PagamentoComponent
 	Conta     *component.ContaComponent
 	Painel    *component.PainelComponent
+	Mensagens *component.MensagemComponent
 	// Simulacao fica vazia em produção.
 	Simulacao *component.SimulacaoComponent
 }
@@ -57,6 +58,7 @@ func novasRotas(opcoes Opcoes) *http.ServeMux {
 	registrarCarrinho(rotas, opcoes.Carrinho)
 	registrarCompra(rotas, opcoes.Compra)
 	registrarConta(rotas, opcoes.Conta, biscoitos{opcoes.SomenteHTTPS})
+	registrarMensagem(rotas, opcoes.Mensagens)
 	registrarPainel(rotas, opcoes.Painel, biscoitos{opcoes.SomenteHTTPS})
 	registrarPagamento(rotas, opcoes.Pagamento, opcoes.Simulacao)
 	rotas.HandleFunc("/api/", rotaDesconhecida(rotas))
